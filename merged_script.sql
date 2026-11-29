@@ -277,29 +277,26 @@ VALUES  (0001, 'Good Pizza, Great Pizza Marketing Internship', 0004, 0001, '2027
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET character_set_client  = utf8mb3 */ ;
+/*!50003 SET character_set_results = utf8mb3 */ ;
+/*!50003 SET collation_connection  = utf8mb3_general_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `available_internship_recommendations_rep`(IN user_date date, IN user_student_id int)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `available_internship_recommendations_rep`(
+    IN user_date DATE, 
+    IN user_student_id INT
+)
 BEGIN
-	SELECT ip.program_name AS 'PROGRAM NAME', 
-    ip.required_year_level AS 'REQ. YEAR LEVEL',
-    ip.internship_start_date AS 'PROGRAM START DATE', 
-    ip.internship_end_date AS 'PROGRAM END DATE',
-    b.location AS 'LOCATION'
+    SELECT ip.*
     FROM internship_program_records ip
     JOIN student_records s ON s.student_id = user_student_id
     JOIN academic_degree_program_records a ON a.degree_program_id = s.degree_program_id
     JOIN internship_branch_records b ON ip.branch_id = b.branch_id
-    
-    WHERE user_date >= ip.application_start_date && user_date <= ip.application_end_date
-    AND ip.field_id = a.field_id
-    AND s.year_level >= ip.required_year_level
-    AND ip.program_status LIKE 'ACTIVE'
-    ;
+    WHERE user_date BETWEEN ip.application_start_date AND ip.application_end_date
+      AND ip.field_id = a.field_id
+      AND s.year_level >= ip.required_year_level
+      AND ip.program_status = 'ACTIVE';
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -310,15 +307,15 @@ DELIMITER ;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET character_set_client  = utf8mb3 */ ;
+/*!50003 SET character_set_results = utf8mb3 */ ;
+/*!50003 SET collation_connection  = utf8mb3_general_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `internship_program_period_rep`(IN user_month date)
 BEGIN
-	SELECT f.field_name AS 'FIELD OF WORK',
+	SELECT f.*,
     COUNT(*) AS 'COUNT'
     FROM internship_program_records ip
     JOIN field_of_work_records f ON f.field_id = ip.field_id
@@ -343,7 +340,7 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-09 11:16:02
+-- Dump completed on 2026-11-29 12:41:16
 -- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
 -- Host: 127.0.0.1    Database: unpaid_internship
