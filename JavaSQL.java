@@ -23,18 +23,47 @@ public class JavaSQL{
     private static Connection conn = null;
 
     /**
+     * Method that must be run first to establish a connection with the database.
+     */
+    public static void connectDB(){
+        try{
+            conn = DriverManager.getConnection(URL, USER, PASSWORD);
+            System.out.println("Connection successfully established!");
+        } catch (SQLException ex){
+            // System.getLogger(JavaSQL.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            System.out.println("Unsuccessful Connection. Please try again.");
+            System.out.println("--> Kindly recheck the USER and PASSWORD inputted in the program \n    to ensure it matches with that of your local Database-ish.\n");
+        }
+    }
+
+    /**
      * Main method (currently for testing purposes).
      * @param args CMD Line Arguments
      */
     public static void main(String[] args) {
         System.out.println("Starting DB Connection...");
         connectDB();
+        String itemsAD[] = {"degree_program_id", "degree_program_name", "field_id"};
+        String itemsS[] = {"student_id", "student_name", "degree_program_id",
+        "age", "location", "university", "year_level"};
         String itemsF[] = {"field_id", "field_name"};
         String itemsIP[] = {"internship_program_id", "program_name", "field_id",
         "branch_id",  "internship_start_date", "internship_end_date",
         "application_start_date", "application_end_date", 
         "required_year_level", "program_status"};
         String itemsIB[] = {"branch_id", "branch_name", "location"};
+
+        List<AcademicDegreeProgram> ad = getAcademicDegreeProgramRecord(itemsAD, 0, "", 0);
+        for(AcademicDegreeProgram a : ad){
+            System.out.println(a.getDegreeProgramID() + ", " + a.getDegreeProgramName());
+        }
+        System.out.println("----------------");
+
+        List<Student> st = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
+        for(Student s : st){
+            System.out.println(s.getStudentID() + ", " + s.getStudentName());
+        }
+        System.out.println("----------------");
 
         List<FieldOfWork> f = getFieldOfWorkRecord(itemsF, 0, "");
         for(FieldOfWork fs : f){
@@ -46,12 +75,13 @@ public class JavaSQL{
         for(InternshipProgram p : ip){
             System.out.println(p.getProgramID() + ", " + p.getProgramName());
         }
+        System.out.println("----------------");
 
         // LocalDate now = LocalDate.now();
         // addInternshipProgramRecord("Test", 0, 0, now, now, now, now, 1);
-        updInternshipProgramRecord(
-            12, "", 0, 0, null, null, null, null, 0, "ACTIVE", 
-            14, "", 0, 0, null, null, null, null, 0, "ACTIVE");
+        // updInternshipProgramRecord(
+        //     12, "", 0, 0, null, null, null, null, 0, "ACTIVE", 
+        //     14, "", 0, 0, null, null, null, null, 0, "ACTIVE");
         System.out.println("----------------");
 
         List<InternshipBranch> ib = getInternshipBranchRecord(itemsIB, 0,"",""); //Selects ALL from internship branch records
@@ -64,7 +94,6 @@ public class JavaSQL{
         // IMPORTANT NOTE: When passing <int> param, make sure to
         //                 input whole number without the '00'!
         List<InternshipProgram> airr = getAvailInternRecoRep(date, 10);
-
         for(InternshipProgram i : airr){
             System.out.println(i.getProgramID() + ", " + i.getProgramName());
         }
@@ -84,12 +113,487 @@ public class JavaSQL{
             System.out.println(ex.getMessage());
         }
     } 
+    
+    /** */
+    public static List<AcademicDegreeProgram> getAcademicDegreeProgramRecord(
+    String items[], int degree_program_id, String degree_program_name, int field_id){
+        StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
+        List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
+        List<AcademicDegreeProgram> degrees = new ArrayList<>();
+
+        // Append query command (in this method, it is SELECT)
+        query.append(" SELECT ");
+
+        // Append columns to be selected and displayed in query
+        for(String item : items){
+            query.append(item);
+            if(item.compareTo(items[items.length-1])==0)
+                break;
+            query.append(", ");
+        }
+        // Append name of table and WHERE clause ("0=0" to allow for future AND statements)
+        query.append(" FROM academic_degree_program_records WHERE 0=0 ");
+
+        // Append conditions / params to query that have actual values inputted (ie. not null and not empty)
+        if(degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(degree_program_id);
+        }
+        if(degree_program_name!=null && !degree_program_name.isBlank()){
+            query.append(" AND degree_program_name = ?");
+            params.add(degree_program_name.trim());
+        }
+        if(field_id!=0){
+            query.append(" AND field_id = ? ");
+            params.add(field_id);
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            //For fetching multiple records; retrieve data only (ie. SELECT)
+            ResultSet rs;
+            rs = stmt.executeQuery();
+
+            // For printing out inputted values in cmd
+            while(rs.next()){
+                int dID = rs.getInt("degree_program_id");
+                String dName = rs.getString("degree_program_name");
+                int fID = rs.getInt("field_id");
+                degrees.add(new AcademicDegreeProgram(dID, dName, fID));
+            }
+
+            rs.close();
+            stmt.close();
+
+        } catch(SQLException ex){
+            System.out.println("ERROR! encountered in getting academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+        return degrees;
+    }
+
+    /** */
+    public static void addAcademicDegreeRecord(String degree_program_name, int field_id){
+        StringBuilder query = new StringBuilder();
+        query.append(" INSERT INTO academic_degree_program_records  ");
+        query.append(" (degree_program_name, field_id) ");
+        query.append(" VALUES (?, ?) ");
+
+        // Check if "NOT NULL" parameters are empty or null; end method call if so
+        if(degree_program_name.isEmpty() || degree_program_name==null){
+            System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
+            return;
+        }
+        
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+            stmt.setString(1, degree_program_name);
+            stmt.setInt(2, field_id);
+
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+
+        }catch(SQLException ex){
+            System.out.println("ERROR encountered in adding academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /** */
+    public static void delAcademicDegreeProgramRecord(
+    int degree_program_id, String degree_program_name, int field_id){
+        StringBuilder query = new StringBuilder();
+        List<Object> params = new ArrayList<>();
+        query.append(" DELETE FROM academic_degree_program_records WHERE 0=0");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(degree_program_id);
+        }
+        if(degree_program_name!=null && !degree_program_name.isBlank()){
+            query.append(" AND degree_program_name = ?");
+            params.add(degree_program_name.trim());
+        }
+        if(field_id!=0){
+            query.append(" AND field_id = ? ");
+            params.add(field_id);
+        }
+
+        // Check if parameters are empty; end method call if so
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting delete operation.");
+            return;
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareStatement(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("DELETE operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+            
+        } catch(SQLException ex){
+            System.out.println("ERROR encountered in deleting academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /** */
+    public static void updAcademicDegreeProgramRecord(
+    int old_degree_id, String old_degree_name, int old_field_id,
+    int new_degree_id, String new_degree_name, int new_field_id){
+
+        StringBuilder query = new StringBuilder();
+        List<Object> params = new ArrayList<>();
+        query.append(" UPDATE academic_degree_program_records SET field_id = field_id ");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(new_degree_id!=0){
+            query.append(", degree_program_id = ? ");
+            params.add(new_degree_id);
+        }
+        if(new_degree_name!=null && !new_degree_name.isBlank()){
+            query.append(", degree_program_name = ?");
+            params.add(new_degree_name.trim());
+        }
+        if(new_field_id!=0){
+            query.append(", field_id = ? ");
+            params.add(new_field_id);
+        }
+        query.append(" WHERE 0=0 ");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(old_degree_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(old_degree_id);
+        }
+        if(old_degree_name!=null && !old_degree_name.isBlank()){
+            query.append(" AND degree_program_name = ?");
+            params.add(old_degree_name.trim());
+        }
+        if(old_field_id!=0){
+            query.append(" AND field_id = ? ");
+            params.add(old_field_id);
+        }
+
+        // Check if parameters are empty; end method call if so
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting update operation.");
+            return;
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("UPDATE operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+            
+        } catch(SQLException ex){
+            System.out.println("ERROR encountered in updating academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /** */
+    public static List<Student> getStudentRecord(String items[],
+    int student_id, String student_name, int degree_program_id, int age,
+    String location, String university, int year_level){
+        StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
+        List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
+        List<Student> students = new ArrayList<>();
+
+        // Append query command (in this method, it is SELECT)
+        query.append(" SELECT ");
+
+        // Append columns to be selected and displayed in query
+        for(String item : items){
+            query.append(item);
+            if(item.compareTo(items[items.length-1])==0)
+                break;
+            query.append(", ");
+        }
+        // Append name of table and WHERE clause ("0=0" to allow for future AND statements)
+        query.append(" FROM student_records WHERE 0=0 ");
+
+        // Append conditions / params to query that have actual values inputted (ie. not null and not empty)
+        if(student_id!=0){
+            query.append(" AND student_id = ? ");
+            params.add(student_id);
+        }
+        if(student_name!=null && !student_name.isBlank()){
+            query.append(" AND student_name = ?");
+            params.add(student_name.trim());
+        }
+        if(degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(degree_program_id);
+        }
+        if(age!=0){
+            query.append(" AND age = ? ");
+            params.add(age);
+        }
+        if(location!=null && !location.isBlank()){
+            query.append(" AND location = ?");
+            params.add(location.trim());
+        }
+        if(university!=null && !university.isBlank()){
+            query.append(" AND university = ?");
+            params.add(university.trim());
+        }
+        if(year_level!=0){
+            query.append(" AND year_level = ? ");
+            params.add(year_level);
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            //For fetching multiple records; retrieve data only (ie. SELECT)
+            ResultSet rs;
+            rs = stmt.executeQuery();
+
+            // For printing out inputted values in cmd
+            while(rs.next()){
+                int sID = rs.getInt("student_id");
+                String sName = rs.getString("student_name");
+                int dID = rs.getInt("degree_program_id");
+                int a = rs.getInt("age");
+                String l = rs.getString("location");
+                String u = rs.getString("university");
+                int yL = rs.getInt("year_level");
+                students.add(new Student(sID, sName, dID, a, l, u, yL));
+            }
+            rs.close();
+            stmt.close();
+
+        } catch(SQLException ex){
+            System.out.println("ERROR! encountered in getting field of work record.");
+            System.out.println(ex.getMessage());
+        }
+        return students;
+    }
+
+    /** */
+    public static void addStudentRecord(String student_name, int degree_program_id, int age,
+    String location, String university, int year_level){
+        StringBuilder query = new StringBuilder();
+        query.append(" INSERT INTO student_records  ");
+        query.append(" (student_name, degree_program_id, age, location, university, year_level) ");
+        query.append(" VALUES (?, ?, ?, ?, ?, ?) ");
+
+        // Check if "NOT NULL" parameters are empty or null; end method call if so
+        if(student_name.isEmpty() || student_name==null || age!=0){
+            System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
+            return;
+        }
+        
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+            stmt.setString(1, student_name);
+            stmt.setInt(2, degree_program_id);
+            stmt.setInt(3, age);
+            stmt.setString(4, location);
+            stmt.setString(5, university);
+            stmt.setInt(6, year_level);
+
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+
+        }catch(SQLException ex){
+            System.out.println("ERROR encountered in adding student record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /** */
+    public static void delStudentRecord(int student_id, String student_name, int degree_program_id,
+    int age, String location, String university, int year_level){
+        StringBuilder query = new StringBuilder();
+        List<Object> params = new ArrayList<>();
+        query.append(" DELETE FROM student_records WHERE 0=0");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(student_id!=0){
+            query.append(" AND student_id = ? ");
+            params.add(student_id);
+        }
+        if(student_name!=null && !student_name.isBlank()){
+            query.append(" AND student_name = ?");
+            params.add(student_name.trim());
+        }
+        if(degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(degree_program_id);
+        }
+        if(age!=0){
+            query.append(" AND age = ? ");
+            params.add(age);
+        }
+        if(location!=null && !location.isBlank()){
+            query.append(" AND location = ?");
+            params.add(location.trim());
+        }
+        if(university!=null && !university.isBlank()){
+            query.append(" AND university = ?");
+            params.add(university.trim());
+        }
+        if(year_level!=0){
+            query.append(" AND year_level = ? ");
+            params.add(year_level);
+        }
+
+        // Check if parameters are empty; end method call if so
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting delete operation.");
+            return;
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareStatement(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("DELETE operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+            
+        } catch(SQLException ex){
+            System.out.println("ERROR encountered in deleting student record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /** */
+    public static void updStudentRecord(
+    int old_student_id, String old_student_name, int old_degree_program_id, int old_age,
+    String old_location, String old_university, int old_year_level,
+    int new_student_id, String new_student_name, int new_degree_program_id, int new_age,
+    String new_location, String new_university, int new_year_level){
+
+        StringBuilder query = new StringBuilder();
+        List<Object> params = new ArrayList<>();
+        query.append(" UPDATE student_records SET student_id = student_id ");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(new_student_id!=0){
+            query.append(", student_id = ? ");
+            params.add(new_student_id);
+        }
+        if(new_student_name!=null && !new_student_name.isBlank()){
+            query.append(", student_name = ?");
+            params.add(new_student_name.trim());
+        }
+        if(new_degree_program_id!=0){
+            query.append(", degree_program_id = ? ");
+            params.add(new_degree_program_id);
+        }
+        if(new_age!=0){
+            query.append(", age = ? ");
+            params.add(new_age);
+        }
+        if(new_location!=null && !new_location.isBlank()){
+            query.append(", location = ?");
+            params.add(new_location.trim());
+        }
+        if(new_university!=null && !new_university.isBlank()){
+            query.append(", university = ?");
+            params.add(new_university.trim());
+        }
+        if(new_year_level!=0){
+            query.append(", year_level = ? ");
+            params.add(new_year_level);
+        }
+        query.append(" WHERE 0=0 ");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(old_student_id!=0){
+            query.append(" AND student_id = ? ");
+            params.add(old_student_id);
+        }
+        if(old_student_name!=null && !old_student_name.isBlank()){
+            query.append(" AND student_name = ?");
+            params.add(old_student_name.trim());
+        }
+        if(old_degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(old_degree_program_id);
+        }
+        if(old_age!=0){
+            query.append(" AND age = ? ");
+            params.add(old_age);
+        }
+        if(old_location!=null && !old_location.isBlank()){
+            query.append(" AND location = ?");
+            params.add(old_location.trim());
+        }
+        if(old_university!=null && !old_university.isBlank()){
+            query.append(" AND university = ?");
+            params.add(old_university.trim());
+        }
+        if(old_year_level!=0){
+            query.append(" AND year_level = ? ");
+            params.add(old_year_level);
+        }
+
+        // Check if parameters are empty; end method call if so
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting update operation.");
+            return;
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("UPDATE operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+            
+        } catch(SQLException ex){
+            System.out.println("ERROR encountered in updating student record.");
+            System.out.println(ex.getMessage());
+        }
+    }
 
     /** */
     public static List<FieldOfWork> getFieldOfWorkRecord(String items[], int field_id, String field_name){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
         List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
-        List<FieldOfWork> branches = new ArrayList<>();
+        List<FieldOfWork> fields = new ArrayList<>();
 
         // Append query command (in this method, it is SELECT)
         query.append(" SELECT ");
@@ -129,7 +633,7 @@ public class JavaSQL{
             while(rs.next()){
                 int ID = rs.getInt("field_id");
                 String NAME = rs.getString("field_name");
-                branches.add(new FieldOfWork(ID, NAME));
+                fields.add(new FieldOfWork(ID, NAME));
             }
 
             rs.close();
@@ -139,7 +643,33 @@ public class JavaSQL{
             System.out.println("ERROR! encountered in getting field of work record.");
             System.out.println(ex.getMessage());
         }
-        return branches;
+        return fields;
+    }
+
+    /** */
+    public static void addFieldOfWorkRecord(String field_name){
+        StringBuilder query = new StringBuilder();
+        query.append(" INSERT INTO field_of_work_records (field_name) VALUES (?)");
+        
+        // Check if "NOT NULL" parameters are empty or null; end method call if so
+        if(field_name.isEmpty() || field_name==null){
+            System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
+            return;
+        }
+        
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+            stmt.setString(1, field_name);
+
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+
+        }catch(SQLException ex){
+            System.out.println("ERROR encountered in adding field of work record.");
+            System.out.println(ex.getMessage());
+        }
     }
 
     /** */
@@ -178,33 +708,6 @@ public class JavaSQL{
             
         } catch(SQLException ex){
             System.out.println("ERROR encountered in deleting field of work record.");
-            System.out.println(ex.getMessage());
-        }
-    }
-
-    /** */
-    public static void addFieldOfWorkRecord(int field_id, String field_name){
-        StringBuilder query = new StringBuilder();
-        query.append(" INSERT INTO field_of_work_records (branch_name, location) VALUES (?, ?)");
-        
-        // Check if "NOT NULL" parameters are empty or null; end method call if so
-        if(field_id!=0 || field_name.isEmpty() || field_name==null){
-            System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
-            return;
-        }
-        
-        try{
-            PreparedStatement stmt = conn.prepareCall(query.toString());
-            stmt.setInt(1, field_id);
-            stmt.setString(2, field_name);
-
-            int rowsAffected = stmt.executeUpdate();
-            System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
-
-            stmt.close();
-
-        }catch(SQLException ex){
-            System.out.println("ERROR encountered in adding field of work record.");
             System.out.println(ex.getMessage());
         }
     }
@@ -263,20 +766,6 @@ public class JavaSQL{
     }
 
     /**
-     * Method that must be run first to establish a connection with the database.
-     */
-    public static void connectDB(){
-        try{
-            conn = DriverManager.getConnection(URL, USER, PASSWORD);
-            System.out.println("Connection successfully established!");
-        } catch (SQLException ex){
-            // System.getLogger(JavaSQL.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-            System.out.println("Unsuccessful Connection. Please try again.");
-            System.out.println("--> Kindly recheck the USER and PASSWORD inputted in the program \n    to ensure it matches with that of your local Database-ish.\n");
-        }
-    }
-
-    /**
      * Gets record of internship branches based on parameters.
      * @return List of selected internship program objects
      */
@@ -290,7 +779,7 @@ public class JavaSQL{
     ){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
         List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
-        List<InternshipProgram> branches = new ArrayList<>();
+        List<InternshipProgram> internships = new ArrayList<>();
 
         // Append query command (in this method, it is SELECT)
         query.append(" SELECT ");
@@ -370,7 +859,7 @@ public class JavaSQL{
                 LocalDate aED = rs.getObject("application_end_date", LocalDate.class);
                 int rYL = rs.getInt("required_year_level");
                 String status = rs.getString("program_status");
-                branches.add(new InternshipProgram(
+                internships.add(new InternshipProgram(
                     programID, programName, fieldID, branchID,
                     iSD, iED, aSD, aED, rYL, status
                 ));
@@ -383,7 +872,7 @@ public class JavaSQL{
             System.out.println("ERROR! encountered in getting internship program record.");
             System.out.println(ex.getMessage());
         }
-        return branches;
+        return internships;
     }
 
     /** */
