@@ -2,12 +2,9 @@
 
 import java.util.ArrayList;
 import java.util.List;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-//import java.sql.Statement;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Unpaid Internship JavaSQL Program.
@@ -40,6 +37,7 @@ public class JavaSQL{
         //updInternshipBranchRecord("0002", "", "", "", "Ultimate Talent Execution Branch", "Eden's Garden Academy");
 
         getInternshipBranchRecord(items, "","",""); //Selects ALL from internship branch records
+        
         //...
 
         // Close DB connection
@@ -261,5 +259,44 @@ public class JavaSQL{
         }
     }
 
-    // CURRENT RECORDING TIMESTAMP  : 1:53:29
+    /**
+     * Runs the stored procedure for getting the available internship recommendations report.
+     * @param ld Date to be passed into the stored procedure
+     * @param student_id Student ID to be passed into the stored procedure
+     * @return List of internship program objects based on the stored procedure (SELECT).
+     */
+    public List<InternshipProgram> getAvailInternRecoRep(LocalDate ld, int student_id){
+        List<InternshipProgram> internships = new ArrayList<>();
+        String sql = "{CALL available_internship_recommendations_rep(?,?)}";
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        try(CallableStatement cstmt = conn.prepareCall(sql)) {
+
+            cstmt.setDate(1, java.sql.Date.valueOf(ld.format(formatter)));
+            cstmt.setInt(2, student_id);
+
+            // 2. Execute and read ResultSet
+            try (ResultSet rs = cstmt.executeQuery()) {
+                while (rs.next()) {
+                    int pID = rs.getInt("internship_program_id");
+                    String name  =rs.getString("program_name");
+                    int fID = rs.getInt("field_id");
+                    int bID = rs.getInt("branch_id");
+                    LocalDate iSD = rs.getObject("internship_start_date", LocalDate.class);
+                    LocalDate iED = rs.getObject("internship_end_date", LocalDate.class);
+                    LocalDate aSD = rs.getObject("application_start_date", LocalDate.class);
+                    LocalDate aED = rs.getObject("application_end_date", LocalDate.class);
+                    int rYL = rs.getInt("required_year_level");
+                    String status = rs.getString("program_status");
+
+                    internships.add(new InternshipProgram(
+                        pID, name, fID, bID, iSD, iED, aSD, aED, rYL, status)
+                    );
+                }
+            }
+        } catch (SQLException ex){
+            System.out.println("ERROR in calling STORED PROCEDURE. Please try again.");
+        }
+        return internships;
+    }
 }
