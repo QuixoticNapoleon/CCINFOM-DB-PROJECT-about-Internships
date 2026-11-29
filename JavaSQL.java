@@ -1,5 +1,5 @@
 // FOR MERGING DATA EXPORT .SQL SCRIPTS
-// copy *.sql merged.sql
+// copy *.sql unpaid_internship_script.sql
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +18,7 @@ public class JavaSQL{
     // Connection string
     private static final String URL = "jdbc:mysql://localhost:3306/unpaid_internship";
     private static final String USER = "root";
-    private static final String PASSWORD = "Z4nk4Th3Gr33n3stG04t!!"; // Add password for MySQL/Postgres
+    private static final String PASSWORD = ""; // Add password for MySQL/Postgres
 
     private static Connection conn = null;
 
@@ -114,7 +114,13 @@ public class JavaSQL{
         }
     } 
     
-    /** */
+    /**
+     * Gets record of academic degree programs based on parameters.
+     * @param items Items to be selected from record
+     * @param degree_program_id Unique ID of academic degree program
+     * @param degree_program_name Name of academic degree program
+     * @param field_id ID of field of work
+     */
     public static List<AcademicDegreeProgram> getAcademicDegreeProgramRecord(
     String items[], int degree_program_id, String degree_program_name, int field_id){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
@@ -177,7 +183,11 @@ public class JavaSQL{
         return degrees;
     }
 
-    /** */
+    /**
+     * Inserts a new academic degree program tuple.
+     * @param degree_program_name Name of academic degree program
+     * @param field_id ID of field of work
+     */
     public static void addAcademicDegreeRecord(String degree_program_name, int field_id){
         StringBuilder query = new StringBuilder();
         query.append(" INSERT INTO academic_degree_program_records  ");
@@ -206,7 +216,12 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * Deletes a given academic degree program record.
+     * @param degree_program_id Unique ID of academic degree program
+     * @param degree_program_name Name of academic degree program
+     * @param field_id ID of field of work
+     */
     public static void delAcademicDegreeProgramRecord(
     int degree_program_id, String degree_program_name, int field_id){
         StringBuilder query = new StringBuilder();
@@ -251,7 +266,15 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * Updates an already-existing academic degree program tuple.
+     * @param old_degree_id ID of academic degree program to be used in selecting the tuple to update
+     * @param old_degree_name Academic degree program name to be used in selecting the tuple to update
+     * @param old_field_id ID of field of work to be used in selecting the tuple to update
+     * @param new_degree_id ID of academic degree program to be set to the selected tuple
+     * @param new_degree_name Academic degree program name to be set to the selected tuple
+     * @param new_field_id ID of field of work  to be set to the selected tuple
+     */
     public static void updAcademicDegreeProgramRecord(
     int old_degree_id, String old_degree_name, int old_field_id,
     int new_degree_id, String new_degree_name, int new_field_id){
@@ -1288,46 +1311,47 @@ public class JavaSQL{
 
     /**
      * Updates an already-existing internship branch tuple.
-     * @param where_branch_id ID number to be used in selecting the tuple to update
-     * @param where_branch_name Branch name to be used in selecting the tuple to update
-     * @param where_location Location name to be used in selecting the tuple to update
-     * @param set_branch_id ID number to be set to the selected tuple
-     * @param set_branch_name Branch name to be set to the selected tuple
-     * @param set_location Location name to be set to the selected tuple
+     * @param old_branch_id ID number to be used in selecting the tuple to update
+     * @param old_branch_name Branch name to be used in selecting the tuple to update
+     * @param old_location Location name to be used in selecting the tuple to update
+     * @param new_branch_id ID number to be set to the selected tuple
+     * @param new_branch_name Branch name to be set to the selected tuple
+     * @param new_location Location name to be set to the selected tuple
      */
-    public static void updInternshipBranchRecord(int where_branch_id, String where_branch_name, String where_location, int set_branch_id, String set_branch_name, String set_location){
+    public static void updInternshipBranchRecord(int old_branch_id, String old_branch_name, 
+    String old_location, int new_branch_id, String new_branch_name, String new_location){
 
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
         query.append(" UPDATE internship_branch_records SET branch_id = branch_id ");
 
         // Append conditions to query that have actual values inputted (ie. not null and not empty)
-        if(set_branch_id!=0){
+        if(new_branch_id!=0){
             query.append(", branch_id = ? ");
-            params.add(set_branch_id);
+            params.add(new_branch_id);
         }
-        if(set_branch_name!=null && !set_branch_name.isBlank()){
+        if(new_branch_name!=null && !new_branch_name.isBlank()){
             query.append(", branch_name = ?");
-            params.add(set_branch_name.trim());
+            params.add(new_branch_name.trim());
         }
-        if(set_location!=null && !set_location.isBlank()){
+        if(new_location!=null && !new_location.isBlank()){
             query.append(", location = ? ");
-            params.add(set_location.trim());
+            params.add(new_location.trim());
         }
         query.append(" WHERE 0=0 ");
 
         // Append conditions to query that have actual values inputted (ie. not null and not empty)
-        if(where_branch_id!=0){
+        if(old_branch_id!=0){
             query.append(" AND branch_id = ? ");
-            params.add(where_branch_id);
+            params.add(old_branch_id);
         }
-        if(where_branch_name!=null && !where_branch_name.isBlank()){
+        if(old_branch_name!=null && !old_branch_name.isBlank()){
             query.append(" AND branch_name = ?");
-            params.add(where_branch_name.trim());
+            params.add(old_branch_name.trim());
         }
-        if(where_location!=null && !where_location.isBlank()){
+        if(old_location!=null && !old_location.isBlank()){
             query.append(" AND location = ? ");
-            params.add(where_location.trim());
+            params.add(old_location.trim());
         }
 
         // Check if parameters are empty; end method call if so
