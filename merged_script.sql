@@ -34,7 +34,7 @@ CREATE TABLE `academic_degree_program_records` (
 -- Dumping data for table `academic_degree_program_records`
 --
 
-LOCK TABLES `academic_degree_program_records` WRITE;
+-- LOCK TABLES `academic_degree_program_records` WRITE;
 /*!40000 ALTER TABLE `academic_degree_program_records` DISABLE KEYS */;
 INSERT INTO `academic_degree_program_records`
 VALUES (0001,'Bachelor of Science in Computer Science major in Software Technology',1), 
@@ -48,7 +48,7 @@ VALUES (0001,'Bachelor of Science in Computer Science major in Software Technolo
         (0009,'Bachelor of Science in Marketing',4),
         (0010,'Bachelor of Arts in Psychology',5);
 /*!40000 ALTER TABLE `academic_degree_program_records` ENABLE KEYS */;
-UNLOCK TABLES;
+-- UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -95,7 +95,7 @@ CREATE TABLE `field_of_work_records` (
 -- Dumping data for table `field_of_work_records`
 --
 
-LOCK TABLES `field_of_work_records` WRITE;
+-- LOCK TABLES `field_of_work_records` WRITE;
 /*!40000 ALTER TABLE `field_of_work_records` DISABLE KEYS */;
 INSERT INTO `field_of_work_records`
 VALUES (0001, "Computer Science"),
@@ -109,7 +109,7 @@ VALUES (0001, "Computer Science"),
         (0009, "Architecture"),
         (0010, "Culinary");
 /*!40000 ALTER TABLE `field_of_work_records` ENABLE KEYS */;
-UNLOCK TABLES;
+-- UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -157,21 +157,21 @@ CREATE TABLE `internship_branch_records` (
 -- Dumping data for table `internship_branch_records`
 --
 
-LOCK TABLES `internship_branch_records` WRITE;
+-- LOCK TABLES `internship_branch_records` WRITE;
 /*!40000 ALTER TABLE `internship_branch_records` DISABLE KEYS */;
 INSERT INTO `internship_branch_records` 
 VALUES (0001,'Good Pizza, Great Pizza','Someplace Sometown'),
 		(0002,'Ultimate Talent Execution Branch','Eden''s Garden Academy'),
         (0003, 'Accenture, Inc. Makati Branch', 'MSE Building, Ayala Avenue, Makati City'),
         (0004, 'Bank of the Philippine Islands Head Office', 'Dela Rosa St., Paseo de Roxas, Makati City'),
-        (0005,'Crash Dummies Inc.','Abandoned Factory N-67'),
+        (0005, 'Crash Dummies Inc.','Abandoned Factory N-67'),
         (0006, 'Jollibee Foods Corporation', 'Ortigas Center, Pasig City'),
         (0007, 'Psychological Resources Center, Inc.', 'Diliman, Quezon City'),
         (0008, 'Philippine Airlines Head Office', 'Lucio K. Tan Jr. Center, Pasay City'),
         (0009, 'WayneCorp', 'Makati City'),
         (0010, 'LexCorp', 'Marikina City');
 /*!40000 ALTER TABLE `internship_branch_records` ENABLE KEYS */;
-UNLOCK TABLES;
+-- UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -227,21 +227,21 @@ CREATE TABLE `internship_program_records` (
 -- Dumping data for table `internship_program_records`
 --
 
-LOCK TABLES `internship_program_records` WRITE;
+-- LOCK TABLES `internship_program_records` WRITE;
 /*!40000 ALTER TABLE `internship_program_records` DISABLE KEYS */;
 INSERT INTO `internship_program_records`
-VALUES (0001,"Good Pizza, Great Pizza Marketing Internship", 0004, 0001, 2027-01-10,2027-02-10,2026-11-20,2026-12-20,2,'ACTIVE'),
-		(0002,"WayneCorp Computer Research Internship", 0001, 0009, 2027-03-01,2027-05-01,2026-12-01,2026-12-31,3,'ACTIVE'),
-        (0003,"Psychology Special Patient Examination Internship", 0005, 0007, 2027-01-15,2027-04-15,2026-11-10,2026-12-10,3,'ACTIVE'),
-        (0004,"WayneCorp Business Management Internship", 0004,0009,2026-12-01,2026-12-15,2026-11-07,2026-11-28,1,'ACTIVE'),
-        (0005,"Philippine Airines Market Research", 0004, 0008,2027-02-01,2027-04-1,2026-12-15,2027-01-15,4,'ACTIVE'),
-        (0006,"WayneCorp Financial and Economic Development Internship", 0002,0009,2027-02-12,2027-06-12,2026-11-25,2026-12-15,2,'ACTIVE'),
-        (0007,"LexCorp Advertising and Audience Outreach Internship", 0003,0010,2026-11-25,2026-12-05,2026-10-15,2026-10-30,2,'INACTIVE'),
-        (0008,"Jollibee Food Corporation Advertising and Audience Outreach Internship", 0003,0010,2027-01-25,2027-02-25,2026-11-30,2026-12-10,'ACTIVE'),
-        (0009,"Jollibee Food Corporation Business Strategies Internship", 0004,0010,2027-01-25,2027-02-25,2026-11-30,2026-12-10,'ACTIVE'),
-        (0010,"Crash Dummies Inc. Computer System Internship", 0001, 0005, 2027-01-10,2027-02-10,2026-12-01,2026-12-20, 'ACTIVE');
+VALUES  (0001, 'Good Pizza, Great Pizza Marketing Internship', 0004, 0001, '2027-01-10', '2027-02-10', '2026-11-20', '2026-12-20', 2, 'ACTIVE'),
+		(0002, 'WayneCorp Computer Research Internship', 0001, 0009, '2027-03-01', '2027-05-01', '2026-12-01', '2026-12-31', 3, 'ACTIVE'),
+		(0003, 'Psychology Special Patient Examination Internship', 0005, 0007, '2027-01-15', '2027-04-15', '2026-11-10', '2026-12-10', 3, 'ACTIVE'),
+		(0004, 'WayneCorp Business Management Internship', 0004, 0009, '2026-12-01', '2026-12-15', '2026-11-07', '2026-11-28', 1, 'ACTIVE'),
+		(0005, 'Philippine Airlines Market Research', 0004, 0008, '2027-02-01', '2027-04-01', '2026-12-15', '2027-01-15', 4, 'ACTIVE'),
+		(0006, 'WayneCorp Financial and Economic Development Internship', 0002, 0009, '2027-02-12', '2027-06-12', '2026-11-25', '2026-12-15', 2, 'ACTIVE'),
+		(0007, 'LexCorp Advertising and Audience Outreach Internship', 0003, 0010, '2026-11-25', '2026-12-05', '2026-10-15', '2026-10-30', 2, 'INACTIVE'),
+		(0008, 'Jollibee Food Corporation Advertising and Audience Outreach Internship', 0003, 0010, '2027-01-25', '2027-02-25', '2026-11-30', '2026-12-10', 1, 'ACTIVE'),
+		(0009, 'Jollibee Food Corporation Business Strategies Internship', 0004, 0010, '2027-01-25', '2027-02-25', '2026-11-30', '2026-12-10', 3, 'ACTIVE'),
+		(0010, 'Crash Dummies Inc. Computer System Internship', 0001, 0005, '2027-01-10', '2027-02-10', '2026-12-01', '2026-12-20', 2, 'ACTIVE');
 /*!40000 ALTER TABLE `internship_program_records` ENABLE KEYS */;
-UNLOCK TABLES;
+-- UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -384,7 +384,7 @@ CREATE TABLE `student_records` (
 -- Dumping data for table `student_records`
 --
 
-LOCK TABLES `student_records` WRITE;
+-- LOCK TABLES `student_records` WRITE;
 /*!40000 ALTER TABLE `student_records` DISABLE KEYS */;
 INSERT INTO `student_records`
 VALUES (0001, "John Jones", 0003, 20, "Manila City", "De La Salle University", 2),
@@ -398,7 +398,7 @@ VALUES (0001, "John Jones", 0003, 20, "Manila City", "De La Salle University", 2
         (0009, "Asa Mitaka", 0006, 19, "Taguig City", "University of the Philipines Bonifacio Global City", 2),
         (0010, "Jonathan Joestar", 0008, 22, "Quezon City", "Ateneo De Manila University", 4);
 /*!40000 ALTER TABLE `student_records` ENABLE KEYS */;
-UNLOCK TABLES;
+-- UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
