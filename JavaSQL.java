@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.sql.*;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 /**
  * Unpaid Internship JavaSQL Program.
@@ -23,7 +22,7 @@ public class JavaSQL{
     private static Connection conn = null;
 
     /**
-     * Main method.
+     * Main method (currently for testing purposes).
      * @param args CMD Line Arguments
      */
     public static void main(String[] args) {
@@ -38,6 +37,14 @@ public class JavaSQL{
 
         getInternshipBranchRecord(items, "","",""); //Selects ALL from internship branch records
         
+        LocalDate date = LocalDate.of(2026, 11, 30);
+        // IMPORTANT NOTE: When passing <int> param, make sure to
+        //                 input whole number without the '00'!
+        List<InternshipProgram> ip = getAvailInternRecoRep(date, 10);
+
+        for(InternshipProgram i : ip){
+            System.out.println(i.getProgramID() + ", " + i.getProgramName());
+        }
         //...
 
         // Close DB connection
@@ -265,14 +272,13 @@ public class JavaSQL{
      * @param student_id Student ID to be passed into the stored procedure
      * @return List of internship program objects based on the stored procedure (SELECT).
      */
-    public List<InternshipProgram> getAvailInternRecoRep(LocalDate ld, int student_id){
+    public static List<InternshipProgram> getAvailInternRecoRep(LocalDate ld, int student_id){
         List<InternshipProgram> internships = new ArrayList<>();
         String sql = "{CALL available_internship_recommendations_rep(?,?)}";
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         try(CallableStatement cstmt = conn.prepareCall(sql)) {
 
-            cstmt.setDate(1, java.sql.Date.valueOf(ld.format(formatter)));
+            cstmt.setDate(1, java.sql.Date.valueOf(ld));
             cstmt.setInt(2, student_id);
 
             // 2. Execute and read ResultSet
