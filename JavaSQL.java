@@ -35,9 +35,12 @@ public class JavaSQL{
         //delInternshipBranchRecord("0003", "", "");
         //updInternshipBranchRecord("0002", "", "", "", "Ultimate Talent Execution Branch", "Eden's Garden Academy");
 
-        getInternshipBranchRecord(items, "","",""); //Selects ALL from internship branch records
-        
-        LocalDate date = LocalDate.of(2026, 11, 30);
+        List<InternshipBranch> ib = getInternshipBranchRecord(items, "","",""); //Selects ALL from internship branch records
+        for(InternshipBranch b : ib){
+            System.out.println(b.getBranchID() + ", " + b.getBranchName());
+        }
+
+        LocalDate date = LocalDate.of(2027, 2, 10);
         // IMPORTANT NOTE: When passing <int> param, make sure to
         //                 input whole number without the '00'!
         List<InternshipProgram> ip = getAvailInternRecoRep(date, 10);
@@ -46,6 +49,11 @@ public class JavaSQL{
             System.out.println(i.getProgramID() + ", " + i.getProgramName());
         }
         //...
+
+        List <SecondStoredProcedure> ippr = getInternProgPeriodRep(date);
+        for(SecondStoredProcedure i : ippr){
+            System.out.println(i.getFieldName() + ", " + i.getBranchName() + " ---> " + i.getCountPrograms());
+        }
 
         // Close DB connection
         try{
@@ -76,9 +84,10 @@ public class JavaSQL{
      * @param branch_name Name of internship branch
      * @param location Name of location
      */
-    public static void getInternshipBranchRecord(String items[], String branch_id, String branch_name, String location){
+    public static List<InternshipBranch> getInternshipBranchRecord(String items[], String branch_id, String branch_name, String location){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
         List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
+        List<InternshipBranch> branches = new ArrayList<>(); // List of branch objects to be returned
 
         // Append query command (in this method, it is SELECT)
         query.append(" SELECT ");
@@ -120,10 +129,10 @@ public class JavaSQL{
 
             // For printing out inputted values in cmd
             while(rs.next()){
-                String ID = rs.getString("branch_id");
+                int ID = rs.getInt("branch_id");
                 String NAME = rs.getString("branch_name");
                 String LOCATION = rs.getString("location");
-                System.out.println(ID + ", " + NAME + ", " + LOCATION);
+                branches.add(new InternshipBranch(ID, NAME, LOCATION));
             }
 
             rs.close();
@@ -132,6 +141,7 @@ public class JavaSQL{
         } catch(SQLException ex){
             System.out.println(ex.getMessage());
         }
+        return branches;
     }
 
     /**
@@ -142,6 +152,14 @@ public class JavaSQL{
     public static void addInternshipBranchRecord(String branch_name, String location){
         StringBuilder query = new StringBuilder();
         query.append(" INSERT INTO internship_branch_records (branch_name, location) VALUES (?, ?)");
+        
+        // Check if parameters are empty or null; end method call if so
+        if((branch_name.isEmpty() || branch_name==null)
+        && (location.isEmpty() || location==null)){
+            System.out.println("ERROR! No proper parameters were passed. Exiting add.");
+            return;
+        }
+        
         try{
             PreparedStatement stmt = conn.prepareCall(query.toString());
             stmt.setString(1, branch_name);
@@ -164,15 +182,15 @@ public class JavaSQL{
      * @param branch_name Name of internship branch
      * @param location Name of location
      */
-    public static void delInternshipBranchRecord(String branch_id, String branch_name, String location){
+    public static void delInternshipBranchRecord(int branch_id, String branch_name, String location){
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
         query.append(" DELETE FROM internship_branch_records WHERE 0=0");
 
         // Append conditions to query that have actual values inputted (ie. not null and not empty)
-        if(branch_id!=null && !branch_id.isBlank()){
+        if(branch_id!=0){
             query.append(" AND branch_id = ? ");
-            params.add(branch_id.trim());
+            params.add(branch_id);
         }
         if(branch_name!=null && !branch_name.isBlank()){
             query.append(" AND branch_name = ?");
@@ -183,20 +201,25 @@ public class JavaSQL{
             params.add(location.trim());
         }
 
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting delete.");
+            return;
+        }
+
         try{
-            PreparedStatement stmt = conn.prepareCall(query.toString());
+            PreparedStatement stmt = conn.prepareStatement(query.toString());
 
             // Bind param values to the SQL statement
             for (int i = 0; i < params.size(); i++) {
                 stmt.setObject(i + 1, params.get(i));
             }
-            
             int rowsAffected = stmt.executeUpdate();
             System.out.println("DELETE operation successfully executed for " + rowsAffected + " row(s).");
 
             stmt.close();
             
         } catch(SQLException ex){
+            System.out.println("ERROR ENCOUNTERED!");
             System.out.println(ex.getMessage());
         }
     }
@@ -270,7 +293,7 @@ public class JavaSQL{
      * Runs the stored procedure for getting the available internship recommendations report.
      * @param ld Date to be passed into the stored procedure
      * @param student_id Student ID to be passed into the stored procedure
-     * @return List of internship program objects based on the stored procedure (SELECT).
+     * @return List of internship program objects based on the stored procedure (SELECT)
      */
     public static List<InternshipProgram> getAvailInternRecoRep(LocalDate ld, int student_id){
         List<InternshipProgram> internships = new ArrayList<>();
@@ -278,10 +301,11 @@ public class JavaSQL{
 
         try(CallableStatement cstmt = conn.prepareCall(sql)) {
 
+            // Call SQL Stored Procedure based on given params (date and student ID)
             cstmt.setDate(1, java.sql.Date.valueOf(ld));
             cstmt.setInt(2, student_id);
 
-            // 2. Execute and read ResultSet
+            // Get tuple values and pass into internship program object
             try (ResultSet rs = cstmt.executeQuery()) {
                 while (rs.next()) {
                     int pID = rs.getInt("internship_program_id");
@@ -304,5 +328,39 @@ public class JavaSQL{
             System.out.println("ERROR in calling STORED PROCEDURE. Please try again.");
         }
         return internships;
+    }
+
+    /**
+     * Runs the stored procedure for getting the internship program period report.
+     * @param ld Date to be passed into the stored procedure
+     * @return List of second stored procedure objects based on the stored procedure (SELECT)
+     */
+    public static List<SecondStoredProcedure> getInternProgPeriodRep(LocalDate ld){
+        List<SecondStoredProcedure> fields_branches = new ArrayList<>();
+        String sql = "{CALL internship_program_period_rep(?)}";
+
+        try(CallableStatement cstmt = conn.prepareCall(sql)) {
+
+            // Call SQL Stored Procedure based on given params (date)
+            cstmt.setDate(1, java.sql.Date.valueOf(ld));
+
+            // Get tuple values and pass into internship program object
+            try (ResultSet rs = cstmt.executeQuery()) {
+                while (rs.next()) {
+                    int fID = rs.getInt("f.field_id");
+                    String fName = rs.getString("f.field_name");
+                    int bID = rs.getInt("b.branch_id");
+                    String bName = rs.getString("b.branch_name");
+                    String location = rs.getString("b.location");
+                    int COUNT = rs.getInt("program_count");
+
+                    fields_branches.add(new SecondStoredProcedure(fID, fName, bID, bName, location, COUNT));
+                }
+            }
+        } catch (SQLException ex){
+            System.out.println("ERROR in calling STORED PROCEDURE 'getInternProgPeriodRep'. Please try again.");
+            System.out.println(ex.getMessage());
+        }
+        return fields_branches;
     }
 }
