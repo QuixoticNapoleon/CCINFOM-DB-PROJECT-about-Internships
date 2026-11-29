@@ -20,6 +20,17 @@ public class JavaSQL{
     private static final String USER = "root";
     private static final String PASSWORD = ""; // Add password for MySQL/Postgres
 
+    // Static string arrays for running "get" methods across different methods in the JavaSQL class
+    private static String itemsS[] =   {"student_id", "student_name", "degree_program_id",
+                                        "age", "location", "university", "year_level"};
+    private static String itemsAD[] =  {"degree_program_id", "degree_program_name", "field_id"};
+    private static String itemsF[] =   {"field_id", "field_name"};
+    private static String itemsIP[] =  {"internship_program_id", "program_name", "field_id",
+                                        "branch_id",  "internship_start_date", "internship_end_date",
+                                        "application_start_date", "application_end_date", 
+                                        "required_year_level", "program_status"};
+    private static String itemsIB[] =  {"branch_id", "branch_name", "location"};
+
     private static Connection conn = null;
 
     /**
@@ -43,53 +54,43 @@ public class JavaSQL{
     public static void main(String[] args) {
         System.out.println("Starting DB Connection...");
         connectDB();
-        String itemsAD[] = {"degree_program_id", "degree_program_name", "field_id"};
-        String itemsS[] = {"student_id", "student_name", "degree_program_id",
-        "age", "location", "university", "year_level"};
-        String itemsF[] = {"field_id", "field_name"};
-        String itemsIP[] = {"internship_program_id", "program_name", "field_id",
-        "branch_id",  "internship_start_date", "internship_end_date",
-        "application_start_date", "application_end_date", 
-        "required_year_level", "program_status"};
-        String itemsIB[] = {"branch_id", "branch_name", "location"};
 
+        // VIEW ACADEMIC DEGREE PROGRAMS
         List<AcademicDegreeProgram> ad = getAcademicDegreeProgramRecord(itemsAD, 0, "", 0);
         for(AcademicDegreeProgram a : ad){
             System.out.println(a.getDegreeProgramID() + ", " + a.getDegreeProgramName());
         }
         System.out.println("----------------");
 
+        // VIEW STUDENTS
         List<Student> st = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
         for(Student s : st){
             System.out.println(s.getStudentID() + ", " + s.getStudentName());
         }
         System.out.println("----------------");
 
+        // VIEW FIELDS OF WORK
         List<FieldOfWork> f = getFieldOfWorkRecord(itemsF, 0, "");
         for(FieldOfWork fs : f){
             System.out.println(fs.getFieldID() + ", " + fs.getFieldName());
         }
         System.out.println("----------------");
 
+        // VIEW INTERNSHIP PROGRAMS
         List<InternshipProgram> ip = getInternshipProgramRecord(itemsIP, 0, "", 0, 0, null, null, null, null, 0, "ACTIVE");
         for(InternshipProgram p : ip){
             System.out.println(p.getProgramID() + ", " + p.getProgramName());
         }
         System.out.println("----------------");
 
-        // LocalDate now = LocalDate.now();
-        // addInternshipProgramRecord("Test", 0, 0, now, now, now, now, 1);
-        // updInternshipProgramRecord(
-        //     12, "", 0, 0, null, null, null, null, 0, "ACTIVE", 
-        //     14, "", 0, 0, null, null, null, null, 0, "ACTIVE");
-        System.out.println("----------------");
-
+        // VIEW INTERNSHIP BRANCHES
         List<InternshipBranch> ib = getInternshipBranchRecord(itemsIB, 0,"",""); //Selects ALL from internship branch records
         for(InternshipBranch b : ib){
             System.out.println(b.getBranchID() + ", " + b.getBranchName());
         }
         System.out.println("----------------");
 
+        // VIEW REPORT #1 : AVAILABLE INTERNSHIP RECOMMENDATIONS
         LocalDate date = LocalDate.of(2027, 2, 10);
         // IMPORTANT NOTE: When passing <int> param, make sure to
         //                 input whole number without the '00'!
@@ -99,6 +100,7 @@ public class JavaSQL{
         }
         System.out.println("----------------");
 
+        // VIEW REPOR T#2 : INTERNSHIP PROGRAM PERIODS
         List <SecondStoredProcedure> ippr = getInternProgPeriodRep(date);
         for(SecondStoredProcedure i : ippr){
             System.out.println(i.getFieldName() + ", " + i.getBranchName() + " ---> " + i.getCountPrograms());
@@ -113,229 +115,6 @@ public class JavaSQL{
             System.out.println(ex.getMessage());
         }
     } 
-    
-    /**
-     * Gets record of academic degree programs based on parameters.
-     * @param items Items to be selected from record
-     * @param degree_program_id Unique ID of academic degree program
-     * @param degree_program_name Name of academic degree program
-     * @param field_id ID of field of work
-     */
-    public static List<AcademicDegreeProgram> getAcademicDegreeProgramRecord(
-    String items[], int degree_program_id, String degree_program_name, int field_id){
-        StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
-        List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
-        List<AcademicDegreeProgram> degrees = new ArrayList<>();
-
-        // Append query command (in this method, it is SELECT)
-        query.append(" SELECT ");
-
-        // Append columns to be selected and displayed in query
-        for(String item : items){
-            query.append(item);
-            if(item.compareTo(items[items.length-1])==0)
-                break;
-            query.append(", ");
-        }
-        // Append name of table and WHERE clause ("0=0" to allow for future AND statements)
-        query.append(" FROM academic_degree_program_records WHERE 0=0 ");
-
-        // Append conditions / params to query that have actual values inputted (ie. not null and not empty)
-        if(degree_program_id!=0){
-            query.append(" AND degree_program_id = ? ");
-            params.add(degree_program_id);
-        }
-        if(degree_program_name!=null && !degree_program_name.isBlank()){
-            query.append(" AND degree_program_name = ?");
-            params.add(degree_program_name.trim());
-        }
-        if(field_id!=0){
-            query.append(" AND field_id = ? ");
-            params.add(field_id);
-        }
-
-        try{
-            PreparedStatement stmt = conn.prepareCall(query.toString());
-
-            // Bind param values to the SQL statement
-            for (int i = 0; i < params.size(); i++) {
-                stmt.setObject(i + 1, params.get(i));
-            }
-            //For fetching multiple records; retrieve data only (ie. SELECT)
-            ResultSet rs;
-            rs = stmt.executeQuery();
-
-            // For printing out inputted values in cmd
-            while(rs.next()){
-                int dID = rs.getInt("degree_program_id");
-                String dName = rs.getString("degree_program_name");
-                int fID = rs.getInt("field_id");
-                degrees.add(new AcademicDegreeProgram(dID, dName, fID));
-            }
-
-            rs.close();
-            stmt.close();
-
-        } catch(SQLException ex){
-            System.out.println("ERROR! encountered in getting academic degree program record.");
-            System.out.println(ex.getMessage());
-        }
-        return degrees;
-    }
-
-    /**
-     * Inserts a new academic degree program tuple.
-     * @param degree_program_name Name of academic degree program
-     * @param field_id ID of field of work
-     */
-    public static void addAcademicDegreeRecord(String degree_program_name, int field_id){
-        StringBuilder query = new StringBuilder();
-        query.append(" INSERT INTO academic_degree_program_records  ");
-        query.append(" (degree_program_name, field_id) ");
-        query.append(" VALUES (?, ?) ");
-
-        // Check if "NOT NULL" parameters are empty or null; end method call if so
-        if(degree_program_name.isEmpty() || degree_program_name==null){
-            System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
-            return;
-        }
-        
-        try{
-            PreparedStatement stmt = conn.prepareCall(query.toString());
-            stmt.setString(1, degree_program_name);
-            stmt.setInt(2, field_id);
-
-            int rowsAffected = stmt.executeUpdate();
-            System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
-
-            stmt.close();
-
-        }catch(SQLException ex){
-            System.out.println("ERROR encountered in adding academic degree program record.");
-            System.out.println(ex.getMessage());
-        }
-    }
-
-    /**
-     * Deletes a given academic degree program record.
-     * @param degree_program_id Unique ID of academic degree program
-     * @param degree_program_name Name of academic degree program
-     * @param field_id ID of field of work
-     */
-    public static void delAcademicDegreeProgramRecord(
-    int degree_program_id, String degree_program_name, int field_id){
-        StringBuilder query = new StringBuilder();
-        List<Object> params = new ArrayList<>();
-        query.append(" DELETE FROM academic_degree_program_records WHERE 0=0");
-
-        // Append conditions to query that have actual values inputted (ie. not null and not empty)
-        if(degree_program_id!=0){
-            query.append(" AND degree_program_id = ? ");
-            params.add(degree_program_id);
-        }
-        if(degree_program_name!=null && !degree_program_name.isBlank()){
-            query.append(" AND degree_program_name = ?");
-            params.add(degree_program_name.trim());
-        }
-        if(field_id!=0){
-            query.append(" AND field_id = ? ");
-            params.add(field_id);
-        }
-
-        // Check if parameters are empty; end method call if so
-        if(params.isEmpty()){
-            System.out.println("ERROR! No proper parameters were passed. Exiting delete operation.");
-            return;
-        }
-
-        try{
-            PreparedStatement stmt = conn.prepareStatement(query.toString());
-
-            // Bind param values to the SQL statement
-            for (int i = 0; i < params.size(); i++) {
-                stmt.setObject(i + 1, params.get(i));
-            }
-            int rowsAffected = stmt.executeUpdate();
-            System.out.println("DELETE operation successfully executed for " + rowsAffected + " row(s).");
-
-            stmt.close();
-            
-        } catch(SQLException ex){
-            System.out.println("ERROR encountered in deleting academic degree program record.");
-            System.out.println(ex.getMessage());
-        }
-    }
-
-    /**
-     * Updates an already-existing academic degree program tuple.
-     * @param old_degree_id ID of academic degree program to be used in selecting the tuple to update
-     * @param old_degree_name Academic degree program name to be used in selecting the tuple to update
-     * @param old_field_id ID of field of work to be used in selecting the tuple to update
-     * @param new_degree_id ID of academic degree program to be set to the selected tuple
-     * @param new_degree_name Academic degree program name to be set to the selected tuple
-     * @param new_field_id ID of field of work  to be set to the selected tuple
-     */
-    public static void updAcademicDegreeProgramRecord(
-    int old_degree_id, String old_degree_name, int old_field_id,
-    int new_degree_id, String new_degree_name, int new_field_id){
-
-        StringBuilder query = new StringBuilder();
-        List<Object> params = new ArrayList<>();
-        query.append(" UPDATE academic_degree_program_records SET field_id = field_id ");
-
-        // Append conditions to query that have actual values inputted (ie. not null and not empty)
-        if(new_degree_id!=0){
-            query.append(", degree_program_id = ? ");
-            params.add(new_degree_id);
-        }
-        if(new_degree_name!=null && !new_degree_name.isBlank()){
-            query.append(", degree_program_name = ?");
-            params.add(new_degree_name.trim());
-        }
-        if(new_field_id!=0){
-            query.append(", field_id = ? ");
-            params.add(new_field_id);
-        }
-        query.append(" WHERE 0=0 ");
-
-        // Append conditions to query that have actual values inputted (ie. not null and not empty)
-        if(old_degree_id!=0){
-            query.append(" AND degree_program_id = ? ");
-            params.add(old_degree_id);
-        }
-        if(old_degree_name!=null && !old_degree_name.isBlank()){
-            query.append(" AND degree_program_name = ?");
-            params.add(old_degree_name.trim());
-        }
-        if(old_field_id!=0){
-            query.append(" AND field_id = ? ");
-            params.add(old_field_id);
-        }
-
-        // Check if parameters are empty; end method call if so
-        if(params.isEmpty()){
-            System.out.println("ERROR! No proper parameters were passed. Exiting update operation.");
-            return;
-        }
-
-        try{
-            PreparedStatement stmt = conn.prepareCall(query.toString());
-
-            // Bind param values to the SQL statement
-            for (int i = 0; i < params.size(); i++) {
-                stmt.setObject(i + 1, params.get(i));
-            }
-            
-            int rowsAffected = stmt.executeUpdate();
-            System.out.println("UPDATE operation successfully executed for " + rowsAffected + " row(s).");
-
-            stmt.close();
-            
-        } catch(SQLException ex){
-            System.out.println("ERROR encountered in updating academic degree program record.");
-            System.out.println(ex.getMessage());
-        }
-    }
 
     /** */
     public static List<Student> getStudentRecord(String items[],
@@ -612,7 +391,265 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * View students based on their university.
+     * @param uni University name that the student list will be based on
+     * @return List of student sharing the same university
+     */
+    public static List<Student> sViewSameUni(String uni){
+        List<Student> temp = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
+        List<Student> students = new ArrayList<>();
+        for(Student s : temp){
+            if(s.getUniversity().equalsIgnoreCase(uni))
+                students.add(s);
+        }
+        return students;
+    }
+
+    /**
+     * View students based on their academic degree program.
+     * @param degree_id Degree ID that the student list will be based on
+     * @return List of student sharing the same degree ID
+     */
+    public static List<Student> sViewSameDeg(int degree_id){
+        List<Student> temp = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
+        List<Student> students = new ArrayList<>();
+        for(Student s : temp){
+            if(s.getDegreeProgramID()==degree_id)
+                students.add(s);
+        }
+        return students;
+    }
+
+    /**
+     * Gets record of academic degree programs based on parameters.
+     * @param items Items to be selected from record
+     * @param degree_program_id Unique ID of academic degree program
+     * @param degree_program_name Name of academic degree program
+     * @param field_id ID of field of work
+     */
+    public static List<AcademicDegreeProgram> getAcademicDegreeProgramRecord(
+    String items[], int degree_program_id, String degree_program_name, int field_id){
+        StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
+        List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
+        List<AcademicDegreeProgram> degrees = new ArrayList<>();
+
+        // Append query command (in this method, it is SELECT)
+        query.append(" SELECT ");
+
+        // Append columns to be selected and displayed in query
+        for(String item : items){
+            query.append(item);
+            if(item.compareTo(items[items.length-1])==0)
+                break;
+            query.append(", ");
+        }
+        // Append name of table and WHERE clause ("0=0" to allow for future AND statements)
+        query.append(" FROM academic_degree_program_records WHERE 0=0 ");
+
+        // Append conditions / params to query that have actual values inputted (ie. not null and not empty)
+        if(degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(degree_program_id);
+        }
+        if(degree_program_name!=null && !degree_program_name.isBlank()){
+            query.append(" AND degree_program_name = ?");
+            params.add(degree_program_name.trim());
+        }
+        if(field_id!=0){
+            query.append(" AND field_id = ? ");
+            params.add(field_id);
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            //For fetching multiple records; retrieve data only (ie. SELECT)
+            ResultSet rs;
+            rs = stmt.executeQuery();
+
+            // For printing out inputted values in cmd
+            while(rs.next()){
+                int dID = rs.getInt("degree_program_id");
+                String dName = rs.getString("degree_program_name");
+                int fID = rs.getInt("field_id");
+                degrees.add(new AcademicDegreeProgram(dID, dName, fID));
+            }
+
+            rs.close();
+            stmt.close();
+
+        } catch(SQLException ex){
+            System.out.println("ERROR! encountered in getting academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+        return degrees;
+    }
+
+    /**
+     * Inserts a new academic degree program tuple.
+     * @param degree_program_name Name of academic degree program
+     * @param field_id ID of field of work
+     */
+    public static void addAcademicDegreeRecord(String degree_program_name, int field_id){
+        StringBuilder query = new StringBuilder();
+        query.append(" INSERT INTO academic_degree_program_records  ");
+        query.append(" (degree_program_name, field_id) ");
+        query.append(" VALUES (?, ?) ");
+
+        // Check if "NOT NULL" parameters are empty or null; end method call if so
+        if(degree_program_name.isEmpty() || degree_program_name==null){
+            System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
+            return;
+        }
+        
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+            stmt.setString(1, degree_program_name);
+            stmt.setInt(2, field_id);
+
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+
+        }catch(SQLException ex){
+            System.out.println("ERROR encountered in adding academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /**
+     * Deletes a given academic degree program record.
+     * @param degree_program_id Unique ID of academic degree program
+     * @param degree_program_name Name of academic degree program
+     * @param field_id ID of field of work
+     */
+    public static void delAcademicDegreeProgramRecord(
+    int degree_program_id, String degree_program_name, int field_id){
+        StringBuilder query = new StringBuilder();
+        List<Object> params = new ArrayList<>();
+        query.append(" DELETE FROM academic_degree_program_records WHERE 0=0");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(degree_program_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(degree_program_id);
+        }
+        if(degree_program_name!=null && !degree_program_name.isBlank()){
+            query.append(" AND degree_program_name = ?");
+            params.add(degree_program_name.trim());
+        }
+        if(field_id!=0){
+            query.append(" AND field_id = ? ");
+            params.add(field_id);
+        }
+
+        // Check if parameters are empty; end method call if so
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting delete operation.");
+            return;
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareStatement(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("DELETE operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+            
+        } catch(SQLException ex){
+            System.out.println("ERROR encountered in deleting academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /**
+     * Updates an already-existing academic degree program tuple.
+     * @param old_degree_id ID of academic degree program to be used in selecting the tuple to update
+     * @param old_degree_name Academic degree program name to be used in selecting the tuple to update
+     * @param old_field_id ID of field of work to be used in selecting the tuple to update
+     * @param new_degree_id ID of academic degree program to be set to the selected tuple
+     * @param new_degree_name Academic degree program name to be set to the selected tuple
+     * @param new_field_id ID of field of work  to be set to the selected tuple
+     */
+    public static void updAcademicDegreeProgramRecord(
+    int old_degree_id, String old_degree_name, int old_field_id,
+    int new_degree_id, String new_degree_name, int new_field_id){
+
+        StringBuilder query = new StringBuilder();
+        List<Object> params = new ArrayList<>();
+        query.append(" UPDATE academic_degree_program_records SET field_id = field_id ");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(new_degree_id!=0){
+            query.append(", degree_program_id = ? ");
+            params.add(new_degree_id);
+        }
+        if(new_degree_name!=null && !new_degree_name.isBlank()){
+            query.append(", degree_program_name = ?");
+            params.add(new_degree_name.trim());
+        }
+        if(new_field_id!=0){
+            query.append(", field_id = ? ");
+            params.add(new_field_id);
+        }
+        query.append(" WHERE 0=0 ");
+
+        // Append conditions to query that have actual values inputted (ie. not null and not empty)
+        if(old_degree_id!=0){
+            query.append(" AND degree_program_id = ? ");
+            params.add(old_degree_id);
+        }
+        if(old_degree_name!=null && !old_degree_name.isBlank()){
+            query.append(" AND degree_program_name = ?");
+            params.add(old_degree_name.trim());
+        }
+        if(old_field_id!=0){
+            query.append(" AND field_id = ? ");
+            params.add(old_field_id);
+        }
+
+        // Check if parameters are empty; end method call if so
+        if(params.isEmpty()){
+            System.out.println("ERROR! No proper parameters were passed. Exiting update operation.");
+            return;
+        }
+
+        try{
+            PreparedStatement stmt = conn.prepareCall(query.toString());
+
+            // Bind param values to the SQL statement
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("UPDATE operation successfully executed for " + rowsAffected + " row(s).");
+
+            stmt.close();
+            
+        } catch(SQLException ex){
+            System.out.println("ERROR encountered in updating academic degree program record.");
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    /**
+     * Gets record of fields of work based on parameters.
+     * @param items Items to be selected from record
+     * @param field_id Unique ID of field of work
+     * @param field_name Name of field of work
+     */
     public static List<FieldOfWork> getFieldOfWorkRecord(String items[], int field_id, String field_name){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
         List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
@@ -669,7 +706,10 @@ public class JavaSQL{
         return fields;
     }
 
-    /** */
+    /**
+     * Inserts a new field of work tuple.
+     * @param field_name Name of field of work
+     */
     public static void addFieldOfWorkRecord(String field_name){
         StringBuilder query = new StringBuilder();
         query.append(" INSERT INTO field_of_work_records (field_name) VALUES (?)");
@@ -695,7 +735,11 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * Deletes a given field of work record.
+     * @param field_id Unique ID of field of work
+     * @param field_name Name of field of work
+     */
     public static void delFieldOfWorkRecord(int field_id, String field_name){
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
@@ -735,7 +779,13 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * Updates an already-existing field of work tuple.
+     * @param old_field_id ID of field of work to be used in selecting the tuple to update
+     * @param old_field_name Field of work name to be used in selecting the tuple to update
+     * @param new_field_id ID of field of work to be used in selecting the tuple to update
+     * @param new_field_name Field of work name to be set to the selected tuple
+     */
     public static void updFieldOfWorkRecord(int old_field_id, String old_field_name, int new_field_id, String new_field_name){
 
         StringBuilder query = new StringBuilder();
