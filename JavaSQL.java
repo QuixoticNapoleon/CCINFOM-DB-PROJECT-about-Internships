@@ -41,7 +41,7 @@ public class JavaSQL{
     private static final String URL = "jdbc:mysql://localhost:3306/unpaid_internship";
     private static final String USER = "root";
     private static final String PASSWORD = ""; // Add password for MySQL/Postgres
-
+    
     // Static string arrays for running "get" methods 
     // across different methods in the JavaSQL class:
     /**
@@ -64,7 +64,7 @@ public class JavaSQL{
      * Internship branch record column names.
      */
     private static String itemsIB[] = {"branch_id", "branch_name", "location"};
-
+    
     private static Connection conn = null;
 
     /**
@@ -152,6 +152,7 @@ public class JavaSQL{
         // Close DB connection
         try{
             conn.close();
+            System.out.println("Finished running main. Closed DB connection successfully.\n");
         } catch (SQLException ex){
             System.out.println("ERROR encountered in closing DB connection.");
             System.out.println(ex.getMessage());
