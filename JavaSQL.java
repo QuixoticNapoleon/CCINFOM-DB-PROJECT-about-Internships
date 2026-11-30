@@ -1,5 +1,23 @@
-// FOR MERGING DATA EXPORT .SQL SCRIPTS
-// copy *.sql unpaid_internship_script.sql
+/***************************************************************************************************
+ * README or something
+ * ---> ALL of the methods are "static", so if you can't use them in the other files,
+ *      just remove the "static" for each of the methods.
+ * ---> Record "getter" methods also require a list containing its column names as String
+ *      variables. It acts as the {column_name/s} in "SELECT {column_name/s}" SQL statements.
+ *      You can use the "items" arrays from this class since it's been set to public, but if 
+ *      not (maybe since it's all set to static), just copy paste them into the controller / 
+ *      view java files, or remove "static" for these too.
+ * ---> For passing parameters into record method calls:
+ *          + (int) : Input "0" if you want to select all / have nothing to specify.
+ *                    Ensure you pass values without any trailing zeroes (eg. "10" NOT "0010").
+ *          + (String) : Input "" or (null) if you want to select all / have nothing to specify.
+ *          + (LocalDate) : Input "" or (null) if you want to select all / have nothing to specify.
+ *                          To parse values into (LocalDate), you can use:
+ *                              - LocalDate.parse("{yyyy-MM-dd}") for (String); or
+ *                              - LocalDate.of(yyyy, MM, dd) for (int)
+ * ---> ERROR statements will print on terminal, so just use those for reference when debugging
+ *      (except for specialized View methods).
+ **************************************************************************************************/
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,22 +32,38 @@ import java.time.LocalDate;
  * @author Yvan Sacramento
  */
 public class JavaSQL{
-
+    /**
+     * Constructs a new JavaSQL (aka. Model) instance.
+     */
+    public JavaSQL(){
+    }
     // Connection string
     private static final String URL = "jdbc:mysql://localhost:3306/unpaid_internship";
     private static final String USER = "root";
     private static final String PASSWORD = ""; // Add password for MySQL/Postgres
 
-    // Static string arrays for running "get" methods across different methods in the JavaSQL class
-    private static String itemsS[] =   {"student_id", "student_name", "degree_program_id",
-                                        "age", "location", "university", "year_level"};
-    private static String itemsAD[] =  {"degree_program_id", "degree_program_name", "field_id"};
-    private static String itemsF[] =   {"field_id", "field_name", "category"};
-    private static String itemsIP[] =  {"internship_program_id", "program_name", "field_id",
-                                        "branch_id",  "internship_start_date", "internship_end_date",
-                                        "application_start_date", "application_end_date", 
-                                        "required_year_level", "program_status"};
-    private static String itemsIB[] =  {"branch_id", "branch_name", "location"};
+    // Static string arrays for running "get" methods 
+    // across different methods in the JavaSQL class:
+    /**
+     * Student record column names.
+     */
+    public static String itemsS[] =   {"student_id", "student_name", "degree_program_id", "age", "location", "university", "year_level"};
+    /**
+     * Academic degree program record column names.
+     */
+    public static String itemsAD[] =  {"degree_program_id", "degree_program_name", "field_id"};
+    /**
+     * Field of work record column names.
+     */
+    public static String itemsF[] =   {"field_id", "field_name", "category"};
+    /**
+     * Internship program record column names.
+     */
+    public static String itemsIP[] =  {"internship_program_id", "program_name", "field_id", "branch_id", "internship_start_date", "internship_end_date","application_start_date", "application_end_date", "required_year_level", "program_status"};
+    /**
+     * Internship branch record column names.
+     */
+    private static String itemsIB[] = {"branch_id", "branch_name", "location"};
 
     private static Connection conn = null;
 
@@ -124,7 +158,18 @@ public class JavaSQL{
         }
     } 
 
-    /** */
+    /**
+     * Gets record of students based on parameters.
+     * @param items Items to be selected from record
+     * @param student_id Unique ID of student
+     * @param student_name Name of student
+     * @param degree_program_id ID of academic degree program
+     * @param age Student's current age
+     * @param location Student location / city address
+     * @param university Student's current university
+     * @param year_level Student's current year level
+     * @return List of selected student (as corresponding java objects)
+     */
     public static List<Student> getStudentRecord(String items[],
     int student_id, String student_name, int degree_program_id, int age,
     String location, String university, int year_level){
@@ -201,13 +246,21 @@ public class JavaSQL{
             stmt.close();
 
         } catch(SQLException ex){
-            System.out.println("ERROR! encountered in getting field of work record.");
+            System.out.println("ERROR! encountered in getting student record.");
             System.out.println(ex.getMessage());
         }
         return students;
     }
 
-    /** */
+    /**
+     * Inserts a new student tuple.
+     * @param student_name Name of student
+     * @param degree_program_id ID of academic degree program
+     * @param age Student's current age
+     * @param location Student location / city address
+     * @param university Student's current university
+     * @param year_level Student's current year level
+     */
     public static void addStudentRecord(String student_name, int degree_program_id, int age,
     String location, String university, int year_level){
         StringBuilder query = new StringBuilder();
@@ -241,7 +294,16 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * Deletes a student record based on parameters.
+     * @param student_id Unique ID of student
+     * @param student_name Name of student
+     * @param degree_program_id ID of academic degree program
+     * @param age Student's current age
+     * @param location Student location / city address
+     * @param university Student's current university
+     * @param year_level Student's current year level
+     */
     public static void delStudentRecord(int student_id, String student_name, int degree_program_id,
     int age, String location, String university, int year_level){
         StringBuilder query = new StringBuilder();
@@ -302,12 +364,28 @@ public class JavaSQL{
         }
     }
 
-    /** */
+    /**
+     * Updates an already-existing student tuple.
+     * @param old_student_id Unique ID of student to be used in selecting the tuple to update
+     * @param old_student_name Name of student to be used in selecting the tuple to update
+     * @param old_degree_program_id ID of academic degree program to be used in selecting the tuple to update
+     * @param old_age Student's current age to be used in selecting the tuple to update
+     * @param old_location Student location / city address to be used in selecting the tuple to update
+     * @param old_university Student's current university to be used in selecting the tuple to update
+     * @param old_year_level Student's current year level to be used in selecting the tuple to update
+     * @param new_student_id Unique ID of student to be set to the selected tuple
+     * @param new_student_name Name of student to be set to the selected tuple
+     * @param new_degree_program_id ID of academic degree program to be set to the selected tuple
+     * @param new_age Student's current age to be set to the selected tuple
+     * @param new_location Student location / city address to be set to the selected tuple
+     * @param new_university Student's current university to be set to the selected tuple
+     * @param new_year_level Student's current year level to be set to the selected tuple
+     */
     public static void updStudentRecord(
-    int old_student_id, String old_student_name, int old_degree_program_id, int old_age,
-    String old_location, String old_university, int old_year_level,
-    int new_student_id, String new_student_name, int new_degree_program_id, int new_age,
-    String new_location, String new_university, int new_year_level){
+    int     old_student_id, String old_student_name, int old_degree_program_id, int old_age,
+    String  old_location,   String old_university,   int old_year_level,
+    int     new_student_id, String new_student_name, int new_degree_program_id, int new_age,
+    String  new_location,   String new_university,   int new_year_level){
 
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
@@ -437,6 +515,7 @@ public class JavaSQL{
      * @param degree_program_id Unique ID of academic degree program
      * @param degree_program_name Name of academic degree program
      * @param field_id ID of field of work
+     * @return List of selected academic degree program (as corresponding java objects)
      */
     public static List<AcademicDegreeProgram> getAcademicDegreeProgramRecord(
     String items[], int degree_program_id, String degree_program_name, int field_id){
@@ -534,7 +613,7 @@ public class JavaSQL{
     }
 
     /**
-     * Deletes a given academic degree program record.
+     * Deletes an academic degree program record based on parameters.
      * @param degree_program_id Unique ID of academic degree program
      * @param degree_program_name Name of academic degree program
      * @param field_id ID of field of work
@@ -590,7 +669,7 @@ public class JavaSQL{
      * @param old_field_id ID of field of work to be used in selecting the tuple to update
      * @param new_degree_id ID of academic degree program to be set to the selected tuple
      * @param new_degree_name Academic degree program name to be set to the selected tuple
-     * @param new_field_id ID of field of work  to be set to the selected tuple
+     * @param new_field_id ID of field of work to be set to the selected tuple
      */
     public static void updAcademicDegreeProgramRecord(
     int old_degree_id, String old_degree_name, int old_field_id,
@@ -676,6 +755,7 @@ public class JavaSQL{
      * @param field_id Unique ID of field of work
      * @param field_name Name of field of work
      * @param category Category of field of work
+     * @return List of selected field of work (as corresponding java objects)
      */
     public static List<FieldOfWork> getFieldOfWorkRecord(String items[], int field_id, String field_name, String category){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
@@ -769,7 +849,7 @@ public class JavaSQL{
     }
 
     /**
-     * Deletes a given field of work record.
+     * Deletes a field of work record based on parameters.
      * @param field_id Unique ID of field of work
      * @param field_name Name of field of work
      * @param category Category of field of work
@@ -888,8 +968,19 @@ public class JavaSQL{
     }
 
     /**
-     * Gets record of internship branches based on parameters.
-     * @return List of selected internship program objects
+     * Gets record of internship programs based on parameters.
+     * @param items Items to be selected from record
+     * @param internship_program_id Unique ID of internship program
+     * @param program_name Name of internship program
+     * @param field_id ID of field of work
+     * @param branch_id ID of internship branch
+     * @param internship_start_date Start date of internship
+     * @param internship_end_date End date of internship
+     * @param application_start_date Start date of application period
+     * @param application_end_date End date of application period
+     * @param required_year_level Minimum year level to apply
+     * @param program_status Either 'ACTIVE' or 'INACTIVE'
+     * @return List of selected internship program (as corresponding java objects)
      */
     public static List<InternshipProgram> getInternshipProgramRecord(
     String      items[],                int         internship_program_id,
@@ -997,7 +1088,17 @@ public class JavaSQL{
         return internships;
     }
 
-    /** */
+    /**
+     * Inserts a new internship program tuple.
+     * @param program_name Name of internship program
+     * @param field_id ID of field of work
+     * @param branch_id ID of internship branch
+     * @param internship_start_date Start date of internship
+     * @param internship_end_date End date of internship
+     * @param application_start_date Start date of application period
+     * @param application_end_date End date of application period
+     * @param required_year_level Minimum year level to apply
+     */
     public static void addInternshipProgramRecord(
     String      program_name,           int         field_id,
     int         branch_id,              LocalDate   internship_start_date,
@@ -1044,7 +1145,19 @@ public class JavaSQL{
         ipUpdStatus();
     }
 
-    /** */
+    /**
+     * Deletes an internship program record based on parameters.
+     * @param internship_program_id Unique ID of internship program
+     * @param program_name Name of internship program
+     * @param field_id ID of field of work
+     * @param branch_id ID of internship branch
+     * @param internship_start_date Start date of internship
+     * @param internship_end_date End date of internship
+     * @param application_start_date Start date of application period
+     * @param application_end_date End date of application period
+     * @param required_year_level Minimum year level to apply
+     * @param program_status Either 'ACTIVE' or 'INACTIVE'
+     */
     public static void delInternshipProgramRecord(
     int         internship_program_id,  String      program_name,
     int         field_id,               int         branch_id,
@@ -1123,7 +1236,27 @@ public class JavaSQL{
         ipUpdStatus();
     }
 
-    /** */
+    /**
+     * Updates an already-existing field of work tuple.
+     * @param old_internship_program_id Unique ID of internship program to be used in selecting the tuple to update
+     * @param old_program_name Name of internship program to be used in selecting the tuple to update
+     * @param old_field_id ID of field of work to be used in selecting the tuple to update
+     * @param old_branch_id ID of internship branch to be used in selecting the tuple to update
+     * @param old_internship_start_date Start date of internship to be used in selecting the tuple to update
+     * @param old_internship_end_date End date of internship to be used in selecting the tuple to update
+     * @param old_application_start_date Start date of application period to be used in selecting the tuple to update
+     * @param old_application_end_date End date of application period to be used in selecting the tuple to update
+     * @param old_required_year_level Minimum year level to apply to be used in selecting the tuple to update
+     * @param new_internship_program_id Unique ID of internship program to be set to the selected tuple
+     * @param new_program_name Name of internship program to be set to the selected tuple
+     * @param new_field_id ID of field of work to be set to the selected tuple
+     * @param new_branch_id ID of internship branch to be set to the selected tuple
+     * @param new_internship_start_date Start date of internship to be set to the selected tuple
+     * @param new_internship_end_date End date of internship to be set to the selected tuple
+     * @param new_application_start_date Start date of application period to be set to the selected tuple
+     * @param new_application_end_date End date of application period to be set to the selected tuple
+     * @param new_required_year_level Minimum year level to apply to be set to the selected tuple
+     */
     public static void updInternshipProgramRecord(
     int         old_internship_program_id,  String      old_program_name,
     int         old_field_id,               int         old_branch_id,
@@ -1263,8 +1396,8 @@ public class JavaSQL{
 
             StringBuilder query = new StringBuilder();
             List<Object> params = new ArrayList<>();
-            query.append(" UPDATE internship_program_records SET branch_id = branch_id ");
-            query.append(", program_status = ? ");
+            query.append(" UPDATE internship_program_records SET ");
+            query.append(" program_status = ? ");
             query.append(" WHERE internship_program_id = ? ");
 
             if(!p.getApStartDate().isAfter(now) &&
@@ -1285,7 +1418,7 @@ public class JavaSQL{
             stmt.close();
             
             } catch(SQLException ex){
-                System.out.println("ERROR encountered in updating internship program record #" + p.getProgramID() + ".");
+                System.out.println("ERROR encountered in updating internship program record #" + p.getProgramID() + "'s status.");
                 System.out.println(ex.getMessage());
             }
         }
@@ -1313,6 +1446,7 @@ public class JavaSQL{
      * @param branch_id Unique ID of internship branch
      * @param branch_name Name of internship branch
      * @param location Name of location
+     * @return List of selected internship branch (as corresponding java objects)
      */
     public static List<InternshipBranch> getInternshipBranchRecord(String items[], int branch_id, String branch_name, String location){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
@@ -1408,7 +1542,7 @@ public class JavaSQL{
     }
 
     /**
-     * Deletes a given internship branch record.
+     * Deletes an internship branch record based on parameters.
      * @param branch_id Unique ID of internship branch
      * @param branch_name Name of internship branch
      * @param location Name of location
@@ -1544,6 +1678,9 @@ public class JavaSQL{
 
     /**
      * Runs the stored procedure for getting the available internship recommendations report.
+     * The report returns the list of internships that a given student can apply for based on
+     * (1) the application period, (2) the student's current course program, (3) the student's
+     * current year level, and (4) the status of the internship program (ie. must be active)
      * @param ld Date to be passed into the stored procedure
      * @param student_id Student ID to be passed into the stored procedure
      * @return List of internship program objects based on the stored procedure (SELECT)
@@ -1578,13 +1715,19 @@ public class JavaSQL{
                 }
             }
         } catch (SQLException ex){
-            System.out.println("ERROR in calling STORED PROCEDURE. Please try again.");
+            System.out.println("ERROR in calling STORED PROCEDURE 'available_internship_recommendations_rep'.");
+            System.out.println(ex.getMessage());
         }
         return internships;
     }
 
     /**
      * Runs the stored procedure for getting the internship program period report.
+     * The report returns the list of combined "field of work" and "internship branch"
+     * records that (1) share the same field of work and the same internship branch, and (2)
+     * occur during the selected month based on the given date (automatically parsed into
+     * month in the mySQL stored procedure itself). It will also return the total number of
+     * internship programs that share both of these attributes.
      * @param ld Date to be passed into the stored procedure
      * @return List of second stored procedure objects based on the stored procedure (SELECT)
      */
@@ -1611,7 +1754,7 @@ public class JavaSQL{
                 }
             }
         } catch (SQLException ex){
-            System.out.println("ERROR in calling STORED PROCEDURE 'getInternProgPeriodRep'. Please try again.");
+            System.out.println("ERROR in calling STORED PROCEDURE 'internship_program_period_rep'.");
             System.out.println(ex.getMessage());
         }
         return fields_branches;
