@@ -23,13 +23,8 @@ public class MainView extends JFrame {
         this.panels = new HashMap<>();
         this.curScreenName = null;
 
-        //Configures the frame 
-        setContentPane(mainPanel);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(WIDTH, HEIGHT);
-        setLocationRelativeTo(null);
-        setResizable(true);
-        requestFocusInWindow();
+        addScreen("StartScreen", new StartScreen());
+
     }
 
     public void addScreen(String name, JPanel screen) {
@@ -47,6 +42,17 @@ public class MainView extends JFrame {
 
     public JPanel getScreen(String name) {
         return this.panels.getOrDefault(name,null);
+    }
+
+    public void load() {
+         //Configures the frame 
+        setContentPane(mainPanel);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(WIDTH, HEIGHT);
+        setLocationRelativeTo(null);
+        setResizable(true);
+        requestFocusInWindow();
+        setVisible(true);
     }
 }
 
