@@ -19,10 +19,11 @@
  *      (except for specialized View methods).
  **************************************************************************************************/
 
-import java.util.ArrayList;
-import java.util.List;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 
 /**
  * Unpaid Internship JavaSQL Program.
@@ -63,7 +64,7 @@ public class JavaSQL{
     /**
      * Internship branch record column names.
      */
-    private static String itemsIB[] = {"branch_id", "branch_name", "location"};
+    public static String itemsIB[] = {"branch_id", "branch_name", "location"};
     
     private static Connection conn = null;
 
