@@ -18,13 +18,13 @@ public class JavaSQL{
     // Connection string
     private static final String URL = "jdbc:mysql://localhost:3306/unpaid_internship";
     private static final String USER = "root";
-    private static final String PASSWORD = ""; // Add password for MySQL/Postgres
+    private static final String PASSWORD = "Z4nk4Th3Gr33n3stG04t!!"; // Add password for MySQL/Postgres
 
     // Static string arrays for running "get" methods across different methods in the JavaSQL class
     private static String itemsS[] =   {"student_id", "student_name", "degree_program_id",
                                         "age", "location", "university", "year_level"};
     private static String itemsAD[] =  {"degree_program_id", "degree_program_name", "field_id"};
-    private static String itemsF[] =   {"field_id", "field_name"};
+    private static String itemsF[] =   {"field_id", "field_name", "category"};
     private static String itemsIP[] =  {"internship_program_id", "program_name", "field_id",
                                         "branch_id",  "internship_start_date", "internship_end_date",
                                         "application_start_date", "application_end_date", 
@@ -55,53 +55,61 @@ public class JavaSQL{
         System.out.println("Starting DB Connection...");
         connectDB();
 
-        // VIEW ACADEMIC DEGREE PROGRAMS
+        /* VIEW ACADEMIC DEGREE PROGRAMS */
         List<AcademicDegreeProgram> ad = getAcademicDegreeProgramRecord(itemsAD, 0, "", 0);
         for(AcademicDegreeProgram a : ad){
             System.out.println(a.getDegreeProgramID() + ", " + a.getDegreeProgramName());
         }
         System.out.println("----------------");
 
-        // VIEW STUDENTS
+        /* VIEW STUDENTS */
         List<Student> st = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
         for(Student s : st){
             System.out.println(s.getStudentID() + ", " + s.getStudentName());
         }
         System.out.println("----------------");
 
-        // VIEW FIELDS OF WORK
-        List<FieldOfWork> f = getFieldOfWorkRecord(itemsF, 0, "");
+        /* VIEW FIELDS OF WORK */
+        List<FieldOfWork> f = getFieldOfWorkRecord(itemsF, 0, "", "");
         for(FieldOfWork fs : f){
-            System.out.println(fs.getFieldID() + ", " + fs.getFieldName());
+            System.out.println(fs.getFieldID() + ", " + fs.getFieldName() + ", " + fs.getCategory());
         }
         System.out.println("----------------");
 
-        // VIEW INTERNSHIP PROGRAMS
-        List<InternshipProgram> ip = getInternshipProgramRecord(itemsIP, 0, "", 0, 0, null, null, null, null, 0, "ACTIVE");
+        /* VIEW INTERNSHIP PROGRAMS */
+            // addInternshipProgramRecord(
+            //     "Walter White Apprentice Internship", 6, 5,
+            //     LocalDate.parse("2027-10-31"), LocalDate.parse("2027-12-01"),
+            //     LocalDate.parse("2027-03-29"), LocalDate.parse("2027-05-31"), 0);
+            // updInternshipProgramRecord(
+            //     11, "", 0, 0, null, null, null, null, 0,
+            //     0, "", 0, 0, null, null, null, null, 3);
+        List<InternshipProgram> ip = getInternshipProgramRecord(itemsIP, 0, "", 0, 0, null, null, null, null, 0, "");
         for(InternshipProgram p : ip){
-            System.out.println(p.getProgramID() + ", " + p.getProgramName());
+            System.out.println(p.getProgramID() + ", " + p.getProgramName() + ", " + p.getStatus());
         }
         System.out.println("----------------");
 
-        // VIEW INTERNSHIP BRANCHES
+        /* VIEW INTERNSHIP BRANCHES */
         List<InternshipBranch> ib = getInternshipBranchRecord(itemsIB, 0,"",""); //Selects ALL from internship branch records
         for(InternshipBranch b : ib){
-            System.out.println(b.getBranchID() + ", " + b.getBranchName());
+            System.out.println(b.getBranchID() + ", " + b.getBranchName() + ", " + b.getLocation());
         }
         System.out.println("----------------");
 
-        // VIEW REPORT #1 : AVAILABLE INTERNSHIP RECOMMENDATIONS
-        LocalDate date = LocalDate.of(2027, 2, 10);
+        /* VIEW REPORT #1 : AVAILABLE INTERNSHIP RECOMMENDATIONS */
+        LocalDate date1 = LocalDate.of(2026, 12, 01);
         // IMPORTANT NOTE: When passing <int> param, make sure to
         //                 input whole number without the '00'!
-        List<InternshipProgram> airr = getAvailInternRecoRep(date, 10);
+        List<InternshipProgram> airr = getAvailInternRecoRep(date1, 10);
         for(InternshipProgram i : airr){
             System.out.println(i.getProgramID() + ", " + i.getProgramName());
         }
         System.out.println("----------------");
 
-        // VIEW REPOR T#2 : INTERNSHIP PROGRAM PERIODS
-        List <SecondStoredProcedure> ippr = getInternProgPeriodRep(date);
+        /* VIEW REPORT #2 : INTERNSHIP PROGRAM PERIODS */
+        LocalDate date2 = LocalDate.of(2027, 2, 10);
+        List <SecondStoredProcedure> ippr = getInternProgPeriodRep(date2);
         for(SecondStoredProcedure i : ippr){
             System.out.println(i.getFieldName() + ", " + i.getBranchName() + " ---> " + i.getCountPrograms());
         }
@@ -397,7 +405,8 @@ public class JavaSQL{
      * @return List of student sharing the same university
      */
     public static List<Student> sViewSameUni(String uni){
-        List<Student> temp = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
+        List<Student> temp = getStudentRecord(
+            itemsS, 0, "", 0, 0, "", "", 0);
         List<Student> students = new ArrayList<>();
         for(Student s : temp){
             if(s.getUniversity().equalsIgnoreCase(uni))
@@ -412,7 +421,8 @@ public class JavaSQL{
      * @return List of student sharing the same degree ID
      */
     public static List<Student> sViewSameDeg(int degree_id){
-        List<Student> temp = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
+        List<Student> temp = getStudentRecord(
+            itemsS, 0, "", 0, 0, "", "", 0);
         List<Student> students = new ArrayList<>();
         for(Student s : temp){
             if(s.getDegreeProgramID()==degree_id)
@@ -645,12 +655,29 @@ public class JavaSQL{
     }
 
     /**
+     * Views academic degree programs based on their field ID.
+     * @param field_id Field of work that the academic degree program list will be based on
+     * @return List of academic degree programs sharing the same field of work
+     */
+    public static List<AcademicDegreeProgram> adViewSameField(int field_id){
+        List <AcademicDegreeProgram> temp = getAcademicDegreeProgramRecord(
+            itemsAD, 0, "", 0);
+        List <AcademicDegreeProgram> degrees = new ArrayList<>();
+        for(AcademicDegreeProgram a : temp){
+            if(a.getFieldID()==field_id)
+                degrees.add(a);
+        }
+        return degrees;
+    }
+
+    /**
      * Gets record of fields of work based on parameters.
      * @param items Items to be selected from record
      * @param field_id Unique ID of field of work
      * @param field_name Name of field of work
+     * @param category Category of field of work
      */
-    public static List<FieldOfWork> getFieldOfWorkRecord(String items[], int field_id, String field_name){
+    public static List<FieldOfWork> getFieldOfWorkRecord(String items[], int field_id, String field_name, String category){
         StringBuilder query = new StringBuilder();  // Var for holding string of SQL query statement
         List<Object> params = new ArrayList<>();    // List that contains available, non-blank conditions for WHERE statements
         List<FieldOfWork> fields = new ArrayList<>();
@@ -674,8 +701,12 @@ public class JavaSQL{
             params.add(field_id);
         }
         if(field_name!=null && !field_name.isBlank()){
-            query.append(" AND field_name = ?");
+            query.append(" AND field_name = ? ");
             params.add(field_name.trim());
+        }
+        if(category!=null && !category.isBlank()){
+            query.append(" AND category = ? ");
+            params.add(category.trim());
         }
 
         try{
@@ -693,9 +724,9 @@ public class JavaSQL{
             while(rs.next()){
                 int ID = rs.getInt("field_id");
                 String NAME = rs.getString("field_name");
-                fields.add(new FieldOfWork(ID, NAME));
+                String CATEGORY = rs.getString("category");
+                fields.add(new FieldOfWork(ID, NAME, CATEGORY));
             }
-
             rs.close();
             stmt.close();
 
@@ -709,13 +740,14 @@ public class JavaSQL{
     /**
      * Inserts a new field of work tuple.
      * @param field_name Name of field of work
+     * @param category Category of field of work
      */
-    public static void addFieldOfWorkRecord(String field_name){
+    public static void addFieldOfWorkRecord(String field_name, String category){
         StringBuilder query = new StringBuilder();
-        query.append(" INSERT INTO field_of_work_records (field_name) VALUES (?)");
+        query.append(" INSERT INTO field_of_work_records (field_name, category) VALUES (?, ?)");
         
         // Check if "NOT NULL" parameters are empty or null; end method call if so
-        if(field_name.isEmpty() || field_name==null){
+        if(field_name.isEmpty() || field_name==null || category.isEmpty() || category==null){
             System.out.println("ERROR! Insufficient parameters were passed. Exiting add operation.");
             return;
         }
@@ -723,6 +755,7 @@ public class JavaSQL{
         try{
             PreparedStatement stmt = conn.prepareCall(query.toString());
             stmt.setString(1, field_name);
+            stmt.setString(2, category);
 
             int rowsAffected = stmt.executeUpdate();
             System.out.println("INSERT operation successfully executed for " + rowsAffected + " row(s).");
@@ -739,8 +772,9 @@ public class JavaSQL{
      * Deletes a given field of work record.
      * @param field_id Unique ID of field of work
      * @param field_name Name of field of work
+     * @param category Category of field of work
      */
-    public static void delFieldOfWorkRecord(int field_id, String field_name){
+    public static void delFieldOfWorkRecord(int field_id, String field_name, String category){
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
         query.append(" DELETE FROM field_of_work_records WHERE 0=0");
@@ -753,6 +787,10 @@ public class JavaSQL{
         if(field_name!=null && !field_name.isBlank()){
             query.append(" AND field_name = ?");
             params.add(field_name.trim());
+        }
+        if(category!=null && !category.isBlank()){
+            query.append(" AND category = ?");
+            params.add(category.trim());
         }
 
         // Check if parameters are empty; end method call if so
@@ -783,10 +821,13 @@ public class JavaSQL{
      * Updates an already-existing field of work tuple.
      * @param old_field_id ID of field of work to be used in selecting the tuple to update
      * @param old_field_name Field of work name to be used in selecting the tuple to update
+     * @param old_category Category of field of work to be used in selecting the tuple to update
      * @param new_field_id ID of field of work to be used in selecting the tuple to update
      * @param new_field_name Field of work name to be set to the selected tuple
+     * @param new_category Category of field of work to be set to the selected tuple
      */
-    public static void updFieldOfWorkRecord(int old_field_id, String old_field_name, int new_field_id, String new_field_name){
+    public static void updFieldOfWorkRecord(int old_field_id, String old_field_name, 
+    String old_category, int new_field_id, String new_field_name, String new_category){
 
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
@@ -801,6 +842,10 @@ public class JavaSQL{
             query.append(", field_name = ?");
             params.add(new_field_name.trim());
         }
+        if(new_category!=null && !new_category.isBlank()){
+            query.append(", category = ?");
+            params.add(new_category.trim());
+        }
         query.append(" WHERE 0=0 ");
 
         // Append conditions to query that have actual values inputted (ie. not null and not empty)
@@ -811,6 +856,10 @@ public class JavaSQL{
         if(old_field_name!=null && !old_field_name.isBlank()){
             query.append(" AND field_name = ?");
             params.add(old_field_name.trim());
+        }
+        if(old_category!=null && !old_category.isBlank()){
+            query.append(" AND category = ?");
+            params.add(old_category.trim());
         }
 
         // Check if parameters are empty; end method call if so
@@ -990,6 +1039,9 @@ public class JavaSQL{
             System.out.println("ERROR encountered in adding internship program record.");
             System.out.println(ex.getMessage());
         }
+
+        // Call method to update all program status
+        ipUpdStatus();
     }
 
     /** */
@@ -1067,6 +1119,8 @@ public class JavaSQL{
             System.out.println("ERROR encountered in deleting internship program record.");
             System.out.println(ex.getMessage());
         }
+        // Call method to update all program status
+        ipUpdStatus();
     }
 
     /** */
@@ -1075,24 +1129,15 @@ public class JavaSQL{
     int         old_field_id,               int         old_branch_id,
     LocalDate   old_internship_start_date,  LocalDate   old_internship_end_date,
     LocalDate   old_application_start_date, LocalDate   old_application_end_date,
-    int         old_required_year_level,    String      old_program_status,
-    int         new_internship_program_id,  String      new_program_name,
-    int         new_field_id,               int         new_branch_id,
-    LocalDate   new_internship_start_date,  LocalDate   new_internship_end_date,
-    LocalDate   new_application_start_date, LocalDate   new_application_end_date,
-    int         new_required_year_level,    String      new_program_status
+    int         old_required_year_level,    int         new_internship_program_id,
+    String      new_program_name,           int         new_field_id,
+    int         new_branch_id,              LocalDate   new_internship_start_date,
+    LocalDate   new_internship_end_date,    LocalDate   new_application_start_date,
+    LocalDate   new_application_end_date,   int         new_required_year_level
     ){
         StringBuilder query = new StringBuilder();
         List<Object> params = new ArrayList<>();
         query.append(" UPDATE internship_program_records SET branch_id = branch_id ");
-
-        if(new_program_status != null && !new_program_status.isBlank()){
-            String status = new_program_status.trim();
-            if(!status.equals("ACTIVE") && !status.equals("INACTIVE")){
-                System.out.println("ERROR! Wrong input value for program status (either 'ACTIVE' or 'INACTIVE' ONLY).");
-                return;
-            }
-        }
 
         // Append conditions to query that have actual values inputted (ie. not null and not empty)
         if(new_internship_program_id != 0){
@@ -1130,10 +1175,6 @@ public class JavaSQL{
         if(new_required_year_level != 0){
             query.append(", required_year_level = ? ");
             params.add(new_required_year_level);
-        }
-        if(new_program_status != null && !new_program_status.isBlank()){
-            query.append(", program_status = ? ");
-            params.add(new_program_status.trim());
         }
 
         // Guard against running an UPDATE with nothing to change
@@ -1182,10 +1223,6 @@ public class JavaSQL{
             query.append(" AND required_year_level = ? ");
             params.add(old_required_year_level);
         }
-        if(old_program_status != null && !old_program_status.isBlank()){
-            query.append(" AND program_status = ? ");
-            params.add(old_program_status.trim());
-        }
 
         if(params.size() == setParamCount){
             System.out.println("ERROR! No target condition provided. Exiting update operation.");
@@ -1208,6 +1245,66 @@ public class JavaSQL{
             System.out.println("ERROR encountered in updating internship program record.");
             System.out.println(ex.getMessage());
         }
+        // Call method to update all program status
+        ipUpdStatus();
+    }
+
+    /**
+     * Update program status of all internship program objects.
+     */
+    public static void ipUpdStatus(){
+        List<InternshipProgram> programs = getInternshipProgramRecord(
+            itemsIP, 0, "", 0, 
+            0, null, null, null, null, 0, ""
+        );
+
+        LocalDate now = LocalDate.now();
+        for(InternshipProgram p : programs){
+
+            StringBuilder query = new StringBuilder();
+            List<Object> params = new ArrayList<>();
+            query.append(" UPDATE internship_program_records SET branch_id = branch_id ");
+            query.append(", program_status = ? ");
+            query.append(" WHERE internship_program_id = ? ");
+
+            if(!p.getApStartDate().isAfter(now) &&
+            !p.getApEndDate().isBefore(now)){
+                params.add("ACTIVE");
+            }else{
+                params.add("INACTIVE");
+            }
+
+            params.add(p.getProgramID());
+            try{
+            PreparedStatement stmt = conn.prepareStatement(query.toString());
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+            stmt.executeUpdate();
+            System.out.println("UPDATE operation successfully executed for program #" + p.getProgramID() + ".");
+            stmt.close();
+            
+            } catch(SQLException ex){
+                System.out.println("ERROR encountered in updating internship program record #" + p.getProgramID() + ".");
+                System.out.println(ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Views internship programs based on their field ID.
+     * @param field_id Field of work that the internship program list will be based on
+     * @return List of internship programs sharing the same field of work
+     */
+    public static List<InternshipProgram> ipViewSameField(int field_id){
+        List <InternshipProgram> temp = getInternshipProgramRecord(
+            itemsIP, 0, "", 0, 0, null, null, null, null, 0, "");
+        List <InternshipProgram> programs = new ArrayList<>();
+        for(InternshipProgram ip : temp){
+            if(ip.getFieldID()==field_id)
+                programs.add(ip);
+        }
+        return programs;
     }
 
     /**
@@ -1427,6 +1524,22 @@ public class JavaSQL{
             System.out.println("ERROR encountered in updating internship branch record.");
             System.out.println(ex.getMessage());
         }
+    }
+
+    /**
+     * Views internship branches based on their location.
+     * @param location Location that the internship branch list will be based on
+     * @return List of internship branches sharing the same location
+     */
+    public static List<InternshipBranch> ibViewSameLocation(String location){
+        List<InternshipBranch> temp = getInternshipBranchRecord(
+            itemsIB, 0, "", "");
+        List<InternshipBranch> branches = new ArrayList<>();
+        for(InternshipBranch ib : temp){
+            if(ib.getLocation().equalsIgnoreCase(location))
+                branches.add(ib);
+        }
+        return branches;
     }
 
     /**
