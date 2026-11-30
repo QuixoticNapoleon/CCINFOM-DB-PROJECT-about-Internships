@@ -20,8 +20,6 @@ import javax.swing.table.DefaultTableModel;
  * Table view for managing internship application records.
  */
 public class TableView extends JPanel {
-    private static final int WIDTH = 1001;
-    private static final int HEIGHT = 657;
 
     private static final Color BACKGROUND_COLOR = new Color(0, 153, 153);
     private static final Color TEXT_COLOR = Color.BLACK;
