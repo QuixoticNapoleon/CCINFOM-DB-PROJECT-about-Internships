@@ -4,14 +4,19 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
@@ -153,16 +158,172 @@ public class TableView extends JPanel {
         return button;
     }
 
-    private void addButtonActionPerformed(ActionEvent event) {
-        // TODO: add the selected record.
+    private HashMap<String,String> addButtonActionPerformed(java.awt.event.ActionEvent event) {
+
+        String[] columns = null;
+        HashMap<String,JTextField> inputs = new HashMap<>();
+        HashMap<String,String> newData = new HashMap<>();
+
+        if(studentButton.isSelected()){
+            columns = JavaSQL.itemsS;
+        } else if (academicButton.isSelected()){
+            columns = JavaSQL.itemsAD;
+        } else if (fieldOfWorkButton.isSelected()){
+            columns = JavaSQL.itemsF;
+        } else if (internshipProgramButton.isSelected()){
+            columns = JavaSQL.itemsIP;
+        } else if (internshipBranchButton.isSelected()){
+            columns = JavaSQL.itemsIB;
+        } 
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        JLabel addRecordsLabel = new JLabel("Add Records");
+        panel.add(addRecordsLabel);
+
+        //Boolean isID = true;
+        for(String column : columns){
+
+            /*if (isID){
+                isID = false;
+                continue;
+            }*/
+            JPanel dataField = new JPanel();
+            dataField.setLayout(new FlowLayout());
+            JLabel data = new JLabel(column + ": ");
+            JTextField dataToAdd = new JTextField(column);
+
+            dataField.add(data);
+            dataField.add(dataToAdd);
+            panel.add(dataField);
+            inputs.put(column,dataToAdd);
+        }
+
+        //panel.setVisible(true);
+
+        int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (result == JOptionPane.OK_OPTION) {
+            for (Map.Entry<String, JTextField> entry : inputs.entrySet()) {
+                newData.put(entry.getKey(), entry.getValue().getText().trim());
+            }
+        }
+
+        return newData; //i'm also thinking about if we can call the JavaSQL methods here instead of returning the HashMap of new data
     }
 
-    private void deleteButtonActionPerformed(ActionEvent event) {
-        // TODO: delete the selected record.
+    private String[] deleteButtonActionPerformed(java.awt.event.ActionEvent event) {
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        JLabel addRecordsLabel = new JLabel("Delete Records");
+        panel.add(addRecordsLabel);
+
+        JPanel dataID = new JPanel();
+        JLabel idLabel = new JLabel("Data ID: ");
+        JTextField idTextField = new JTextField("Data ID");
+        dataID.add(idLabel);
+        dataID.add(idTextField);
+        panel.add(dataID);
+
+        JPanel dataName = new JPanel();
+        JLabel nameLabel = new JLabel("Data Name: ");
+        JTextField nameTextField = new JTextField("Data Name");
+        dataName.add(nameLabel);
+        dataName.add(nameTextField);
+        panel.add(dataName);
+
+        int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if(result == JOptionPane.OK_OPTION){
+            String[] toDelete = new String[2];
+            toDelete[0] = idTextField.getText().trim();
+            toDelete[1] = nameTextField.getText().trim();
+            return toDelete; //like the adding, i'm also thinking about if we just call the javasql method here directly
+        }
+
+        return null;
+
     }
 
-    private void updateButtonActionPerformed(ActionEvent event) {
+    private HashMap<String, HashMap<String,String>> updateButtonActionPerformed(java.awt.event.ActionEvent event) {
         // TODO: update the selected record.
+ 
+        HashMap<String, HashMap<String,String>> toUpdate = new HashMap<>();
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        JLabel updateRecordsLabel = new JLabel("Update Records");
+        panel.add(updateRecordsLabel);
+
+        JPanel dataID = new JPanel();
+        JLabel idLabel = new JLabel("Data ID: ");
+        JTextField idTextField = new JTextField("Data ID");
+        dataID.add(idLabel);
+        dataID.add(idTextField);
+        panel.add(dataID);
+        panel.setVisible(true);
+
+        int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        String idToUpdate = null;
+
+        if(result == JOptionPane.OK_OPTION){
+            idToUpdate = idTextField.getText().trim();
+        }
+
+        String[] columns = null;
+        HashMap<String,JTextField> inputs = new HashMap<>();
+        HashMap<String,String> updatedData = new HashMap<>();
+
+        if(studentButton.isSelected()){
+            columns = JavaSQL.itemsS;
+        } else if (academicButton.isSelected()){
+            columns = JavaSQL.itemsAD;
+        } else if (fieldOfWorkButton.isSelected()){
+            columns = JavaSQL.itemsF;
+        } else if (internshipProgramButton.isSelected()){
+            columns = JavaSQL.itemsIP;
+        } else if (internshipBranchButton.isSelected()){
+            columns = JavaSQL.itemsIB;
+        }
+        panel.setVisible(false); 
+
+        JPanel updatePanel = new JPanel();
+        updatePanel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        updatePanel.add(updateRecordsLabel);
+        updatePanel.setVisible(true);
+
+        //Boolean isID = true;
+        for(String column : columns){
+
+            /*if (isID){
+                isID = false;
+                continue;
+            }*/
+            JPanel dataField = new JPanel();
+            dataField.setLayout(new FlowLayout());
+            JLabel data = new JLabel(column + ": ");
+            JTextField dataToAdd = new JTextField(column);
+
+            dataField.add(data);
+            dataField.add(dataToAdd);
+            updatePanel.add(dataField);
+            inputs.put(column,dataToAdd);
+        }
+
+        //panel.setVisible(true);
+
+        result = JOptionPane.showConfirmDialog(updatePanel,new JScrollPane(updatePanel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (result == JOptionPane.OK_OPTION) {
+            for (Map.Entry<String, JTextField> entry : inputs.entrySet()) {
+                updatedData.put(entry.getKey(), entry.getValue().getText().trim());
+            }
+        }
+
+        toUpdate.put(idToUpdate,updatedData);
+
+        return toUpdate; //i'm also thinking about if we can call the JavaSQL methods here instead of returning the HashMap of new data
     }
 
     private void filterButtonActionPerformed(ActionEvent event) {
