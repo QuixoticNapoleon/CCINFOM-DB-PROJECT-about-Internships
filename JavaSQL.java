@@ -18,7 +18,7 @@ public class JavaSQL{
     // Connection string
     private static final String URL = "jdbc:mysql://localhost:3306/unpaid_internship";
     private static final String USER = "root";
-    private static final String PASSWORD = "Z4nk4Th3Gr33n3stG04t!!"; // Add password for MySQL/Postgres
+    private static final String PASSWORD = ""; // Add password for MySQL/Postgres
 
     // Static string arrays for running "get" methods across different methods in the JavaSQL class
     private static String itemsS[] =   {"student_id", "student_name", "degree_program_id",
