@@ -11,6 +11,7 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -42,7 +43,7 @@ public class TableView extends JPanel {
     private JButton addButton;
     private JButton deleteButton;
     private JButton updateButton;
-    private JButton filterButton;
+    private JComboBox<String> filterButton;
     private JTable displayTable;
     private JScrollPane tableScrollPane;
 
@@ -116,8 +117,7 @@ public class TableView extends JPanel {
         deleteButton.addActionListener(this::deleteButtonActionPerformed);
         updateButton = createActionButton("Update");
         updateButton.addActionListener(this::updateButtonActionPerformed);
-        filterButton = createActionButton("Filter");
-        filterButton.addActionListener(this::filterButtonActionPerformed);
+        filterButton = filterBox("Filter");
 
         functionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 20));
         functionPanel.setOpaque(false);
@@ -160,10 +160,11 @@ public class TableView extends JPanel {
 
     private HashMap<String,String> addButtonActionPerformed(java.awt.event.ActionEvent event) {
 
-        String[] columns = null;
-        HashMap<String,JTextField> inputs = new HashMap<>();
-        HashMap<String,String> newData = new HashMap<>();
+        String[] columns = null; //set up array for data fields
+        HashMap<String,JTextField> inputs = new HashMap<>(); //hash map of data fields and text fields
+        HashMap<String,String> newData = new HashMap<>(); //hash map of filled up data fields and their columns as keys
 
+        //data fields for user to fill
         if(studentButton.isSelected()){
             columns = JavaSQL.itemsS;
         } else if (academicButton.isSelected()){
@@ -184,6 +185,8 @@ public class TableView extends JPanel {
         //Boolean isID = true;
         for(String column : columns){
 
+            //for loop to gather columns and text fields
+
             /*if (isID){
                 isID = false;
                 continue;
@@ -202,10 +205,12 @@ public class TableView extends JPanel {
         //panel.setVisible(true);
 
         int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        //option pane for verification
 
         if (result == JOptionPane.OK_OPTION) {
             for (Map.Entry<String, JTextField> entry : inputs.entrySet()) {
                 newData.put(entry.getKey(), entry.getValue().getText().trim());
+                //for loop to gather columns and the user-inputted text
             }
         }
 
@@ -216,9 +221,10 @@ public class TableView extends JPanel {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        JLabel addRecordsLabel = new JLabel("Delete Records");
-        panel.add(addRecordsLabel);
+        JLabel deleteRecordsLabel = new JLabel("Delete Records");
+        panel.add(deleteRecordsLabel);
 
+        //ask for data id and name to delete
         JPanel dataID = new JPanel();
         JLabel idLabel = new JLabel("Data ID: ");
         JTextField idTextField = new JTextField("Data ID");
@@ -233,6 +239,7 @@ public class TableView extends JPanel {
         dataName.add(nameTextField);
         panel.add(dataName);
 
+        //option pane to verify
         int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 
         if(result == JOptionPane.OK_OPTION){
@@ -240,6 +247,7 @@ public class TableView extends JPanel {
             toDelete[0] = idTextField.getText().trim();
             toDelete[1] = nameTextField.getText().trim();
             return toDelete; //like the adding, i'm also thinking about if we just call the javasql method here directly
+            //return array of id and name of data record to delete
         }
 
         return null;
@@ -247,15 +255,15 @@ public class TableView extends JPanel {
     }
 
     private HashMap<String, HashMap<String,String>> updateButtonActionPerformed(java.awt.event.ActionEvent event) {
-        // TODO: update the selected record.
  
-        HashMap<String, HashMap<String,String>> toUpdate = new HashMap<>();
+        HashMap<String, HashMap<String,String>> toUpdate = new HashMap<>(); //string is the id to update and the hash map is what should the id be updated to
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
         JLabel updateRecordsLabel = new JLabel("Update Records");
         panel.add(updateRecordsLabel);
 
+        //asking user for data id as part 1 of the process
         JPanel dataID = new JPanel();
         JLabel idLabel = new JLabel("Data ID: ");
         JTextField idTextField = new JTextField("Data ID");
@@ -270,6 +278,7 @@ public class TableView extends JPanel {
         if(result == JOptionPane.OK_OPTION){
             idToUpdate = idTextField.getText().trim();
         }
+        //confirming user input
 
         String[] columns = null;
         HashMap<String,JTextField> inputs = new HashMap<>();
@@ -288,6 +297,7 @@ public class TableView extends JPanel {
         }
         panel.setVisible(false); 
 
+        //asking user for the new data as part 2 of the process
         JPanel updatePanel = new JPanel();
         updatePanel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
         updatePanel.add(updateRecordsLabel);
@@ -296,6 +306,7 @@ public class TableView extends JPanel {
         //Boolean isID = true;
         for(String column : columns){
 
+            //for loop similar to add data implementation
             /*if (isID){
                 isID = false;
                 continue;
@@ -314,20 +325,50 @@ public class TableView extends JPanel {
         //panel.setVisible(true);
 
         result = JOptionPane.showConfirmDialog(updatePanel,new JScrollPane(updatePanel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        //option pane for verification
 
         if (result == JOptionPane.OK_OPTION) {
             for (Map.Entry<String, JTextField> entry : inputs.entrySet()) {
                 updatedData.put(entry.getKey(), entry.getValue().getText().trim());
+                //saving data
             }
         }
 
-        toUpdate.put(idToUpdate,updatedData);
+        toUpdate.put(idToUpdate,updatedData); //placing data to update in hashmap
 
-        return toUpdate; //i'm also thinking about if we can call the JavaSQL methods here instead of returning the HashMap of new data
+        return toUpdate; //returning hashmap of the id to update and the hashmap of data
     }
 
-    private void filterButtonActionPerformed(ActionEvent event) {
+    private JComboBox<String> filterBox(String text) {
+        JComboBox<String> box = null;
+        String[] options = null;
 
+        if(studentButton.isSelected()){
+            //filter by uni
+
+            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+        } else if (academicButton.isSelected()){
+            //filter by field of work
+
+            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+        } else if (fieldOfWorkButton.isSelected()){
+            //filter by category abbreviation
+
+            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+        } else if (internshipProgramButton.isSelected()){
+            //filter by field of work
+
+            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+        } else if (internshipBranchButton.isSelected()){
+            //filter by city
+
+            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+        }
+        
+        
+        box = new JComboBox<>(options);
+
+        return box;
     }
 
     private void reportsButtonActionPerformed(ActionEvent event) {
