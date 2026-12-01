@@ -10,6 +10,7 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
+import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -27,8 +28,9 @@ import javax.swing.table.DefaultTableModel;
  */
 public class TableView extends JPanel {
 
-    private static final Color BACKGROUND_COLOR = new Color(0, 153, 153);
-    private static final Color TEXT_COLOR = Color.BLACK;
+    private static final Color BACKGROUND_COLOR = new Color(7, 3, 53);
+    private static final Color TEXT_COLOR = new Color(204, 167, 22);
+    private static final Color BORDER_COLOR = new Color(176, 95, 11);
 
     private JLabel titleLabel;
     private JPanel titlePanel;
@@ -48,22 +50,32 @@ public class TableView extends JPanel {
     private JScrollPane tableScrollPane;
 
     public TableView() {
-        initializeComponents();
+        initComponents();
     }
 
-    private void initializeComponents() {
+    private void initComponents() {
         setBackground(BACKGROUND_COLOR);
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
         setLayout(new BorderLayout());
 
-        titleLabel = new JLabel("Unpaid Internship App", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Verdana", Font.PLAIN, 36));
+        titleLabel = new JLabel("Unpaid Internship App", SwingConstants.LEFT);
+        titleLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
         titleLabel.setForeground(TEXT_COLOR);
+        titleLabel.setHorizontalTextPosition(SwingConstants.RIGHT);
 
-        titlePanel = new JPanel(new BorderLayout());
-        titlePanel.setOpaque(false);
-        titlePanel.setPreferredSize(new Dimension(WIDTH, 54));
-        titlePanel.add(titleLabel, BorderLayout.CENTER);
+        titlePanel = new JPanel();
+        titlePanel.setBackground(BACKGROUND_COLOR);
+        GroupLayout titlePanelLayout = new GroupLayout(titlePanel);
+        titlePanel.setLayout(titlePanelLayout);
+        titlePanelLayout.setHorizontalGroup(
+            titlePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(titleLabel, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        titlePanelLayout.setVerticalGroup(
+            titlePanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addComponent(titleLabel, GroupLayout.DEFAULT_SIZE, 54, Short.MAX_VALUE)
+        );
+        titlePanel.setOpaque(false); //effect the color within the titlePanel (might change)
 
         studentButton = createRecordButton("Student Records");
         studentButton.addActionListener(event -> 
@@ -96,7 +108,8 @@ public class TableView extends JPanel {
         recordButtonGroup.add(internshipBranchButton);
 
         recordPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
-        recordPanel.setOpaque(false);
+        recordPanel.setBackground(BACKGROUND_COLOR);
+        recordPanel.setOpaque(false); // might change
         recordPanel.setPreferredSize(new Dimension(WIDTH, 64));
         recordPanel.add(studentButton);
         recordPanel.add(academicButton);
@@ -133,26 +146,36 @@ public class TableView extends JPanel {
             new String[] {"       ", "       ", "       ", "       "}
         );
         displayTable = new JTable(tableModel);
-        displayTable.setGridColor(TEXT_COLOR);
+        displayTable.setBackground(BACKGROUND_COLOR);
+        displayTable.setGridColor(BORDER_COLOR);
+        displayTable.setBorder(BorderFactory.createLineBorder(BORDER_COLOR,2));
+        displayTable.setForeground(TEXT_COLOR);
         displayTable.getTableHeader().setResizingAllowed(false);
         displayTable.getTableHeader().setReorderingAllowed(false);
 
         tableScrollPane = new JScrollPane(displayTable);
-        tableScrollPane.setBorder(BorderFactory.createLineBorder(TEXT_COLOR));
+        tableScrollPane.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+        tableScrollPane.setBackground(BACKGROUND_COLOR);
         add(tableScrollPane, BorderLayout.CENTER);
     }
 
     private JToggleButton createRecordButton(String text) {
         JToggleButton button = new JToggleButton(text);
-        button.setFont(new Font("Verdana", Font.PLAIN, 12));
+        button.setBackground(BACKGROUND_COLOR);
+        button.setFont(new Font("Calibri", Font.PLAIN, 14));
+        button.setForeground(TEXT_COLOR);
+        button.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 2));
         button.setPreferredSize(new Dimension(132, 33));
-        button.setFocusPainted(false);
+        button.setFocusPainted(false); //changes how the button will look after clicking (might change)
         return button;
     }
 
     private JButton createActionButton(String text) {
         JButton button = new JButton(text);
-        button.setFont(new Font("Verdana", Font.PLAIN, 12));
+        button.setBackground(BACKGROUND_COLOR);
+        button.setFont(new Font("Calibri", Font.PLAIN, 14));
+        button.setForeground(TEXT_COLOR);
+        button.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 2));
         button.setPreferredSize(new Dimension(92, 33));
         button.setFocusPainted(false);
         return button;
