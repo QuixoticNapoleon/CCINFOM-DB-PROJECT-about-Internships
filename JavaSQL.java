@@ -1442,6 +1442,17 @@ public class JavaSQL{
         return programs;
     }
 
+    public static List<FieldOfWork> fowViewSameCategory(String category){
+        List <FieldOfWork> temp = getFieldOfWorkRecord(
+            itemsF, 0, "", "");
+        List <FieldOfWork> fields = new ArrayList<>();
+        for(FieldOfWork f : temp){
+            if(f.getCategory().equals(category))
+                fields.add(f);
+        }
+        return fields;
+    }
+
     /**
      * Gets record of internship branches based on parameters.
      * @param items Items to be selected from record

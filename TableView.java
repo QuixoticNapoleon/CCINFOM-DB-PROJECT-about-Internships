@@ -458,16 +458,16 @@ public class TableView extends JPanel {
         // Handle the filter action based on the selected option
 
         if(studentButton.isSelected()){
-            studentButtonActionPerformed(JavaSQL.getStudentRecord(JavaSQL.itemsS, 0, "", 0, 0, "", selectedOption, 0));
+            studentButtonActionPerformed(JavaSQL.sViewSameUni(selectedOption));
         } else if (academicButton.isSelected()){
-            academicButtonActionPerformed(JavaSQL.getAcademicDegreeProgramRecord(JavaSQL.itemsAD, 0, "", Integer.parseInt(selectedOption)));
+            academicButtonActionPerformed(JavaSQL.adViewSameField(Integer.parseInt(selectedOption)));
         } else if (fieldOfWorkButton.isSelected()){
-            fieldOfWorkButtonActionPerformed(JavaSQL.getFieldOfWorkRecord(JavaSQL.itemsF, 0, "", selectedOption));
+            fieldOfWorkButtonActionPerformed(JavaSQL.fowViewSameCategory(selectedOption));
         } else if (internshipProgramButton.isSelected()){
-            internshipProgramButtonActionPerformed(JavaSQL.getInternshipProgramRecord(JavaSQL.itemsIP, 0, "", Integer.parseInt(selectedOption), 0, null, null, null, null, 0, ""));
+            internshipProgramButtonActionPerformed(JavaSQL.ipViewSameField(Integer.parseInt(selectedOption)));
         } else if (internshipBranchButton.isSelected()){
-            internshipBranchButtonActionPerformed(JavaSQL.getInternshipBranchRecord(JavaSQL.itemsIB, 0, "", selectedOption));
-        } 
+            internshipBranchButtonActionPerformed(JavaSQL.ibViewSameLocation(selectedOption));
+        }
     }
     private void reportsButtonActionPerformed(ActionEvent event) {
         // TODO: generate a report.
