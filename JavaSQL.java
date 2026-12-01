@@ -66,7 +66,7 @@ public class JavaSQL{
      */
     public static String itemsIB[] = {"branch_id", "branch_name", "location"};
     
-    private static Connection conn = null;
+    public static Connection conn = null;
 
     /**
      * Method that must be run first to establish a connection with the database.
@@ -85,33 +85,33 @@ public class JavaSQL{
     /**
      * Main method (currently for testing purposes).
      * @param args CMD Line Arguments
-     */
+     
     public static void main(String[] args) {
         System.out.println("Starting DB Connection...");
         connectDB();
 
-        /* VIEW ACADEMIC DEGREE PROGRAMS */
+        /* VIEW ACADEMIC DEGREE PROGRAMS 
         List<AcademicDegreeProgram> ad = getAcademicDegreeProgramRecord(itemsAD, 0, "", 0);
         for(AcademicDegreeProgram a : ad){
             System.out.println(a.getDegreeProgramID() + ", " + a.getDegreeProgramName());
         }
         System.out.println("----------------");
 
-        /* VIEW STUDENTS */
+        /* VIEW STUDENTS
         List<Student> st = getStudentRecord(itemsS, 0, "", 0, 0, "", "", 0);
         for(Student s : st){
             System.out.println(s.getStudentID() + ", " + s.getStudentName());
         }
         System.out.println("----------------");
 
-        /* VIEW FIELDS OF WORK */
+        /* VIEW FIELDS OF WORK
         List<FieldOfWork> f = getFieldOfWorkRecord(itemsF, 0, "", "");
         for(FieldOfWork fs : f){
             System.out.println(fs.getFieldID() + ", " + fs.getFieldName() + ", " + fs.getCategory());
         }
         System.out.println("----------------");
 
-        /* VIEW INTERNSHIP PROGRAMS */
+        /* VIEW INTERNSHIP PROGRAMS 
             // addInternshipProgramRecord(
             //     "Walter White Apprentice Internship", 6, 5,
             //     LocalDate.parse("2027-10-31"), LocalDate.parse("2027-12-01"),
@@ -125,14 +125,14 @@ public class JavaSQL{
         }
         System.out.println("----------------");
 
-        /* VIEW INTERNSHIP BRANCHES */
+        /* VIEW INTERNSHIP BRANCHES
         List<InternshipBranch> ib = getInternshipBranchRecord(itemsIB, 0,"",""); //Selects ALL from internship branch records
         for(InternshipBranch b : ib){
             System.out.println(b.getBranchID() + ", " + b.getBranchName() + ", " + b.getLocation());
         }
         System.out.println("----------------");
 
-        /* VIEW REPORT #1 : AVAILABLE INTERNSHIP RECOMMENDATIONS */
+        /* VIEW REPORT #1 : AVAILABLE INTERNSHIP RECOMMENDATIONS 
         LocalDate date1 = LocalDate.of(2026, 12, 01);
         // IMPORTANT NOTE: When passing <int> param, make sure to
         //                 input whole number without the '00'!
@@ -142,7 +142,7 @@ public class JavaSQL{
         }
         System.out.println("----------------");
 
-        /* VIEW REPORT #2 : INTERNSHIP PROGRAM PERIODS */
+        /* VIEW REPORT #2 : INTERNSHIP PROGRAM PERIODS
         LocalDate date2 = LocalDate.of(2027, 2, 10);
         List <SecondStoredProcedure> ippr = getInternProgPeriodRep(date2);
         for(SecondStoredProcedure i : ippr){
@@ -159,7 +159,7 @@ public class JavaSQL{
             System.out.println(ex.getMessage());
         }
     } 
-
+    */
     /**
      * Gets record of students based on parameters.
      * @param items Items to be selected from record
