@@ -428,7 +428,14 @@ public class TableView extends JPanel {
         if(studentButton.isSelected()){
             //filter by uni
 
-            options = Controller.getFilterOptions("student"); //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+            String[] filterOptions = {"University", "Degree Program ID"};
+            int filterChoice = JOptionPane.showOptionDialog(this, "Filter by University or Degree Program ID", "Filter Options", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, filterOptions, filterOptions[0]);
+
+            if (filterChoice == 0) {
+                options = Controller.getFilterOptions("student_university");
+            } else {
+                options = Controller.getFilterOptions("student_degree");
+            }
         } else if (academicButton.isSelected()){
             //filter by field of work
 

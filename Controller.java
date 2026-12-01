@@ -10,6 +10,7 @@ import java.util.TreeSet;
 /* Controller for the appliaction */
 public class Controller {
     public static final String STUDENT = "student";
+    public static final String STUDENT_DEG = "student_degree";
     public static final String ACADEMIC_DEGREE = "academic_degree";
     public static final String FIELD_OF_WORK = "field_of_work";
     public static final String INTERNSHIP_PROGRAM = "internship_program";
@@ -23,7 +24,12 @@ public class Controller {
             for (Student s : JavaSQL.getStudentRecord(JavaSQL.itemsS, 0, "", 0, 0, "", "", 0)) {
                 addOption(options, s.getUniversity());
             }
-        } else if (ACADEMIC_DEGREE.equals(table)) {
+        } else if (STUDENT_DEG.equals(table)){
+            for (Student s : JavaSQL.getStudentRecord(JavaSQL.itemsS, 0, "", 0, 0, "", "", 0)) {
+                addOption(options, String.valueOf(s.getDegreeProgramID()));
+            }
+
+        }else if (ACADEMIC_DEGREE.equals(table)) {
             fieldNames = getFieldNames();
             for (AcademicDegreeProgram a : JavaSQL.getAcademicDegreeProgramRecord(JavaSQL.itemsAD, 0, "", 0)) {
                 addOption(options, fieldNames.get(a.getFieldID()));
