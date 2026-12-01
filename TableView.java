@@ -138,8 +138,7 @@ public class TableView extends JPanel {
         deleteButton.addActionListener(this::deleteButtonActionPerformed);
         updateButton = createActionButton("Update");
         updateButton.addActionListener(this::updateButtonActionPerformed);
-        filterButton = filterBox("Filter");
-        filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+        filterButton = null;
 
         functionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 20));
         functionPanel.setOpaque(false);
@@ -485,6 +484,10 @@ public class TableView extends JPanel {
 
     //action buttons for the table view
     private void studentButtonActionPerformed(List<Student> students) {
+        if (filterButton == null) {
+            filterButton = filterBox("Filter");
+            filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+        }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
 
         //Clears the table rows
@@ -508,6 +511,10 @@ public class TableView extends JPanel {
     }
 
     private void academicButtonActionPerformed(List<AcademicDegreeProgram> ADPs) {
+        if (filterButton == null) {
+            filterButton = filterBox("Filter");
+            filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+        }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
         //Clears the table rows
@@ -527,6 +534,10 @@ public class TableView extends JPanel {
     }
 
     private void fieldOfWorkButtonActionPerformed(List<FieldOfWork> FWs) {
+        if (filterButton == null) {
+            filterButton = filterBox("Filter");
+            filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+        }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
         //Clears the table rows
@@ -546,6 +557,10 @@ public class TableView extends JPanel {
     }
 
     private void internshipProgramButtonActionPerformed(List<InternshipProgram> IPs) {
+        if (filterButton == null) {
+            filterButton = filterBox("Filter");
+            filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+        }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
         //Clears the table rows
@@ -572,6 +587,10 @@ public class TableView extends JPanel {
     }
 
     private void internshipBranchButtonActionPerformed(List<InternshipBranch> IBs) {
+        if (filterButton == null) {
+            filterButton = filterBox("Filter");
+            filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+        }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
         //Clears the table rows
