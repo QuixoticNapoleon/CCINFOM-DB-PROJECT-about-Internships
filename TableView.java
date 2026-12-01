@@ -458,22 +458,7 @@ public class TableView extends JPanel {
         return box;
     }
 
-    private void filterActionPerformed(ActionEvent event, String selectedOption) {
-        // Handle the filter action based on the selected option
-
-        if(studentButton.isSelected()){
-            studentButtonActionPerformed(JavaSQL.sViewSameUni(selectedOption));
-        } else if (academicButton.isSelected()){
-            academicButtonActionPerformed(JavaSQL.adViewSameField(Integer.parseInt(selectedOption)));
-        } else if (fieldOfWorkButton.isSelected()){
-            fieldOfWorkButtonActionPerformed(JavaSQL.fowViewSameCategory(selectedOption));
-        } else if (internshipProgramButton.isSelected()){
-            internshipProgramButtonActionPerformed(JavaSQL.ipViewSameField(Integer.parseInt(selectedOption)));
-        } else if (internshipBranchButton.isSelected()){
-            internshipBranchButtonActionPerformed(JavaSQL.ibViewSameLocation(selectedOption));
-        }
-    }
-
+    //action buttons for the table view
     private void studentButtonActionPerformed(List<Student> students) {
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
 
@@ -771,5 +756,129 @@ public class TableView extends JPanel {
         label.setFont(new Font("Calibri", Font.PLAIN, 24));
         label.setForeground(MainView.TEXT_COLOR);
         return label;
+    }
+
+    //filter action performed methods, separate from action buttons for safety and clarity
+
+    private void filterActionPerformed(ActionEvent event, String selectedOption) {
+        // Handle the filter action based on the selected option
+
+        if(studentButton.isSelected()){
+            studentFilterActionPerformed(JavaSQL.sViewSameUni(selectedOption));
+        } else if (academicButton.isSelected()){
+            academicFilterActionPerformed(JavaSQL.adViewSameField(Integer.parseInt(selectedOption)));
+        } else if (fieldOfWorkButton.isSelected()){
+            fieldOfWorkFilterActionPerformed(JavaSQL.fowViewSameCategory(selectedOption));
+        } else if (internshipProgramButton.isSelected()){
+            internshipProgramFilterActionPerformed(JavaSQL.ipViewSameField(Integer.parseInt(selectedOption)));
+        } else if (internshipBranchButton.isSelected()){
+            internshipBranchFilterActionPerformed(JavaSQL.ibViewSameLocation(selectedOption));
+        }
+    }
+
+    private void studentFilterActionPerformed(List<Student> students){
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (Student student : students) {
+            model.addRow(new Object[]{
+                student.getStudentID(),
+                student.getStudentName(),
+                student.getDegreeProgramID(),
+                student.getAge(),
+                student.getLocation(),
+                student.getUniversity(),
+                student.getYearLevel()
+            });
+        }
+    }
+
+    private void academicFilterActionPerformed(List<AcademicDegreeProgram> ADPs){
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+        
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (AcademicDegreeProgram ADP : ADPs) {
+            model.addRow(new Object[]{
+                ADP.getDegreeProgramID(),
+                ADP.getDegreeProgramName(),
+                ADP.getFieldID()
+            });
+        }
+    }
+
+    private void fieldOfWorkFilterActionPerformed(List<FieldOfWork> FWs){
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+        
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (FieldOfWork FW : FWs) {
+            model.addRow(new Object[]{
+                FW.getFieldID(),
+                FW.getFieldName(),
+                FW.getCategory()
+            });
+        }
+    }
+
+    private void internshipProgramFilterActionPerformed(List<InternshipProgram> IPs){
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+        
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (InternshipProgram IP : IPs) {
+            model.addRow(new Object[]{
+                IP.getProgramID(),
+                IP.getProgramName(),
+                IP.getFieldID(),
+                IP.getBranchID(),
+                IP.getInStartDate(),
+                IP.getInEndDate(),
+                IP.getApStartDate(),
+                IP.getApEndDate(),
+                IP.getReqYrLvl(),
+                IP.getStatus()
+            });
+        }
+    }
+
+    private void internshipBranchFilterActionPerformed(List<InternshipBranch> IBs){
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+        
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (InternshipBranch IB : IBs) {
+            model.addRow(new Object[]{
+                IB.getBranchID(),
+                IB.getBranchName(),
+                IB.getLocation()
+            });
+        }
     }
 }
