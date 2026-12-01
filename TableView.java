@@ -600,7 +600,7 @@ public class TableView extends JPanel {
         panel.add(idNumberField);
 
         JComboBox<String> months = new JComboBox<>(new String[]{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"});
-        months.setBackground(BACKGROUND_COLOR);
+        months.setBackground(MainView.BACKGROUND_COLOR);
         panel.add(months);
 
         Window parent = SwingUtilities.getWindowAncestor(this);
