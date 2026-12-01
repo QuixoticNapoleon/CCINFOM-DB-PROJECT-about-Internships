@@ -5,14 +5,14 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Locale;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.Year;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
@@ -53,6 +53,7 @@ public class TableView extends JPanel {
     private JButton addButton;
     private JButton deleteButton;
     private JButton updateButton;
+    private JButton viewIndexButton;
     private JComboBox<String> filterButton;
     private JTable displayTable;
     private JScrollPane tableScrollPane;
@@ -107,6 +108,9 @@ public class TableView extends JPanel {
 
         reportsButton = createActionButton("Generate Reports");
         reportsButton.addActionListener(this::reportsButtonActionPerformed);
+
+        viewIndexButton = createActionButton("View Index");
+        viewIndexButton.addActionListener(this::viewIndexButtonActionPerformed);
 
         ButtonGroup recordButtonGroup = new ButtonGroup();
         recordButtonGroup.add(studentButton);
@@ -581,7 +585,6 @@ public class TableView extends JPanel {
         }
     }
 
-    
     private void reportsButtonActionPerformed(ActionEvent event) {
         // TODO: generate a report.
 
@@ -614,7 +617,7 @@ public class TableView extends JPanel {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH);
         Month month = Month.from(formatter.parse(months.getSelectedItem().toString()));
         LocalDate date = LocalDate.of(Year.now().getValue(), month, 1);
-        availInternships.addActionListener(event1->internshipProgramReports(JavaSQL.getInternRecoRep(date, Integer.parseInt(idNumberField.getText().trim()))));
+        availInternships.addActionListener(event1->internshipProgramReports(JavaSQL.getAvailInternRecoRep(date, Integer.parseInt(idNumberField.getText().trim()))));
         programPeriod.addActionListener(event1->internshipProgramPeriodReports(JavaSQL.getInternProgPeriodRep(date)));
     }
 
@@ -665,5 +668,113 @@ public class TableView extends JPanel {
                 IP.getCountPrograms()
             });
         }
+    }
+
+    private void viewIndexButtonActionPerformed(ActionEvent event) {
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        JLabel viewIndexLabel = new JLabel("View Index: ");
+        viewIndexLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        JTextField viewIndexField = new JTextField("Index");
+        panel.add(viewIndexLabel);
+        panel.add(viewIndexField);
+
+        Window parent = SwingUtilities.getWindowAncestor(this);
+        JDialog popupDialog = new JDialog(parent, "View Index");
+        popupDialog.setSize(400, 200);
+        popupDialog.setContentPane(panel);
+        popupDialog.setVisible(true);
+
+        int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"View Index", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        Object entry;
+
+        if(result == JOptionPane.OK_OPTION){
+            if(studentButton.isSelected()){
+                entry = Controller.findStudent(Integer.parseInt(viewIndexField.getText().trim()));
+
+                JLabel entryID = createEntryLabel("Student ID: " + ((Student) entry).getStudentID());
+                JLabel entryName = createEntryLabel("Student Name: " + ((Student) entry).getStudentName());
+                JLabel entryDegreeProgramID = createEntryLabel("Degree Program ID: " + ((Student) entry).getDegreeProgramID());
+                JLabel entryAge = createEntryLabel("Age: " + ((Student) entry).getAge());
+                JLabel entryLocation = createEntryLabel("Location: " + ((Student) entry).getLocation());
+                JLabel entryUniversity = createEntryLabel("University: " + ((Student) entry).getUniversity());
+                JLabel entryYearLevel = createEntryLabel("Year Level: " + ((Student) entry).getYearLevel());
+
+                panel.add(entryID);
+                panel.add(entryName); 
+                panel.add(entryDegreeProgramID);
+                panel.add(entryAge);
+                panel.add(entryLocation);
+                panel.add(entryUniversity);
+                panel.add(entryYearLevel);
+            } else if (academicButton.isSelected()){
+                entry = Controller.findAcademicDegree(Integer.parseInt(viewIndexField.getText().trim()));
+
+                JLabel entryID = createEntryLabel("Degree Program ID: " + ((AcademicDegreeProgram) entry).getDegreeProgramID());
+                JLabel entryName = createEntryLabel("Degree Program Name: " + ((AcademicDegreeProgram) entry).getDegreeProgramName());
+                JLabel entryFieldID = createEntryLabel("Field ID: " + ((AcademicDegreeProgram) entry).getFieldID());
+
+                panel.add(entryID);
+                panel.add(entryName);
+                panel.add(entryFieldID);
+
+            } else if (fieldOfWorkButton.isSelected()){
+                entry = Controller.findFieldOfWork(Integer.parseInt(viewIndexField.getText().trim()));
+
+                JLabel entryID = createEntryLabel("Field ID: " + ((FieldOfWork) entry).getFieldID());
+                JLabel entryName = createEntryLabel("Field Name: " + ((FieldOfWork) entry).getFieldName());
+                JLabel entryCategory = createEntryLabel("Category: " + ((FieldOfWork) entry).getCategory());
+
+                panel.add(entryID);
+                panel.add(entryName);
+                panel.add(entryCategory);
+
+            } else if (internshipProgramButton.isSelected()){
+                entry = Controller.findInternshipProgram(Integer.parseInt(viewIndexField.getText().trim()));
+
+                JLabel entryID = createEntryLabel("Internship Program ID: " + ((InternshipProgram) entry).getProgramID());
+                JLabel entryName = createEntryLabel("Internship Program Name: " + ((InternshipProgram) entry).getProgramName());
+                JLabel entryDescription = createEntryLabel("Description: " + ((InternshipProgram) entry).getFieldID());
+                JLabel entryBranchID = createEntryLabel("Branch ID: " + ((InternshipProgram) entry).getBranchID());
+                JLabel entryInStartDate = createEntryLabel("Internship Start Date: " + ((InternshipProgram) entry).getInStartDate());
+                JLabel entryInEndDate = createEntryLabel("Internship End Date: " + ((InternshipProgram) entry).getInEndDate());
+                JLabel entryApStartDate = createEntryLabel("Application Start Date: " + ((InternshipProgram) entry).getApStartDate());
+                JLabel entryApEndDate = createEntryLabel("Application End Date: " + ((InternshipProgram) entry).getApEndDate());
+                JLabel entryReqYrLvl = createEntryLabel("Required Year Level: " + ((InternshipProgram) entry).getReqYrLvl());
+                JLabel entryStatus = createEntryLabel("Status: " + ((InternshipProgram) entry).getStatus());
+
+                panel.add(entryID);
+                panel.add(entryName);
+                panel.add(entryDescription);
+                panel.add(entryBranchID);
+                panel.add(entryInStartDate);
+                panel.add(entryInEndDate);
+                panel.add(entryApStartDate);
+                panel.add(entryApEndDate);
+                panel.add(entryReqYrLvl);
+                panel.add(entryStatus);
+
+            } else if (internshipBranchButton.isSelected()){
+                entry = Controller.findInternshipBranch(Integer.parseInt(viewIndexField.getText().trim()));
+
+                JLabel entryID = createEntryLabel("Internship Branch ID: " + ((InternshipBranch) entry).getBranchID());
+                JLabel entryName = createEntryLabel("Internship Branch Name: " + ((InternshipBranch) entry).getBranchName());
+                JLabel entryLocation = createEntryLabel("Location: " + ((InternshipBranch) entry).getLocation());
+
+                panel.add(entryID);
+                panel.add(entryName);
+                panel.add(entryLocation);
+
+            } 
+        }
+    }
+
+    JLabel createEntryLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Calibri", Font.PLAIN, 24));
+        label.setForeground(TEXT_COLOR);
+        return label;
     }
 }

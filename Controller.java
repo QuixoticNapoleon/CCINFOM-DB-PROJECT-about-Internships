@@ -432,23 +432,23 @@ public class Controller {
         }
     }
 
-    private static Student findStudent(int id) {
+    public static Student findStudent(int id) {
         return first(JavaSQL.getStudentRecord(JavaSQL.itemsS, id, "", 0, 0, "", "", 0));
     }
 
-    private static AcademicDegreeProgram findAcademicDegree(int id) {
+    public static AcademicDegreeProgram findAcademicDegree(int id) {
         return first(JavaSQL.getAcademicDegreeProgramRecord(JavaSQL.itemsAD, id, "", 0));
     }
 
-    private static FieldOfWork findFieldOfWork(int id) {
+    public static FieldOfWork findFieldOfWork(int id) {
         return first(JavaSQL.getFieldOfWorkRecord(JavaSQL.itemsF, id, "", ""));
     }
 
-    private static InternshipProgram findInternshipProgram(int id) {
+    public static InternshipProgram findInternshipProgram(int id) {
         return first(JavaSQL.getInternshipProgramRecord(JavaSQL.itemsIP, id, "", 0, 0, null, null, null, null, 0, ""));
     }
 
-    private static InternshipBranch findInternshipBranch(int id) {
+    public static InternshipBranch findInternshipBranch(int id) {
         return first(JavaSQL.getInternshipBranchRecord(JavaSQL.itemsIB, id, "", ""));
     }
 
