@@ -341,32 +341,32 @@ public class TableView extends JPanel {
 
     private JComboBox<String> filterBox(String text) {
         JComboBox<String> box = null;
-        String[] options = null;
+        List<String> options = null;
 
         if(studentButton.isSelected()){
             //filter by uni
 
-            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+            options = Controller.getFilterOptions("student"); //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
         } else if (academicButton.isSelected()){
             //filter by field of work
 
-            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+            options = Controller.getFilterOptions("academic_degree"); //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
         } else if (fieldOfWorkButton.isSelected()){
             //filter by category abbreviation
 
-            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+            options = Controller.getFilterOptions("category_abbreviation"); //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
         } else if (internshipProgramButton.isSelected()){
             //filter by field of work
 
-            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+            options = Controller.getFilterOptions("internship_program"); //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
         } else if (internshipBranchButton.isSelected()){
             //filter by city
 
-            options = null; //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
+            options = Controller.getFilterOptions("internship_branch"); //i think i need a method in the controller to return an array of filter options, can be ArrayList; I'll just change it
         }
         
         
-        box = new JComboBox<>(options);
+        box = new JComboBox<>(options.toArray(new String[0]));
 
         return box;
     }
