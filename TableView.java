@@ -146,7 +146,6 @@ public class TableView extends JPanel {
         functionPanel.add(addButton);
         functionPanel.add(deleteButton);
         functionPanel.add(updateButton);
-        functionPanel.add(filterButton);
         add(functionPanel, BorderLayout.WEST);
 
         DefaultTableModel tableModel = new DefaultTableModel(
@@ -487,6 +486,7 @@ public class TableView extends JPanel {
         if (filterButton == null) {
             filterButton = filterBox("Filter");
             filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+            functionPanel.add(filterButton);
         }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
 
@@ -514,6 +514,7 @@ public class TableView extends JPanel {
         if (filterButton == null) {
             filterButton = filterBox("Filter");
             filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+            functionPanel.add(filterButton);
         }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
@@ -537,6 +538,7 @@ public class TableView extends JPanel {
         if (filterButton == null) {
             filterButton = filterBox("Filter");
             filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+            functionPanel.add(filterButton);
         }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
@@ -560,6 +562,7 @@ public class TableView extends JPanel {
         if (filterButton == null) {
             filterButton = filterBox("Filter");
             filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+            functionPanel.add(filterButton);
         }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
@@ -590,6 +593,7 @@ public class TableView extends JPanel {
         if (filterButton == null) {
             filterButton = filterBox("Filter");
             filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
+            functionPanel.add(filterButton);
         }
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
         
