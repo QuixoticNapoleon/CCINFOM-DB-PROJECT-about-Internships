@@ -1,5 +1,4 @@
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -36,10 +35,6 @@ import javax.swing.table.DefaultTableModel;
  */
 public class TableView extends JPanel {
 
-    private static final Color BACKGROUND_COLOR = new Color(7, 3, 53);
-    private static final Color TEXT_COLOR = new Color(204, 167, 22);
-    private static final Color BORDER_COLOR = new Color(176, 95, 11);
-
     private JLabel titleLabel;
     private JPanel titlePanel;
     private JPanel recordPanel;
@@ -62,17 +57,17 @@ public class TableView extends JPanel {
     }
 
     private void initComponents() {
-        setBackground(BACKGROUND_COLOR);
+        setBackground(MainView.BACKGROUND_COLOR);
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
         setLayout(new BorderLayout());
 
         titleLabel = new JLabel("Unpaid Internship App", SwingConstants.LEFT);
         titleLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        titleLabel.setForeground(TEXT_COLOR);
+        titleLabel.setForeground(MainView.TEXT_COLOR);
         titleLabel.setHorizontalTextPosition(SwingConstants.RIGHT);
 
         titlePanel = new JPanel();
-        titlePanel.setBackground(BACKGROUND_COLOR);
+        titlePanel.setBackground(MainView.BACKGROUND_COLOR);
         GroupLayout titlePanelLayout = new GroupLayout(titlePanel);
         titlePanel.setLayout(titlePanelLayout);
         titlePanelLayout.setHorizontalGroup(
@@ -116,7 +111,7 @@ public class TableView extends JPanel {
         recordButtonGroup.add(internshipBranchButton);
 
         recordPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
-        recordPanel.setBackground(BACKGROUND_COLOR);
+        recordPanel.setBackground(MainView.BACKGROUND_COLOR);
         recordPanel.setOpaque(false); // might change
         recordPanel.setPreferredSize(new Dimension(WIDTH, 64));
         recordPanel.add(studentButton);
@@ -155,25 +150,25 @@ public class TableView extends JPanel {
             new String[] {"       ", "       ", "       ", "       "}
         );
         displayTable = new JTable(tableModel);
-        displayTable.setBackground(BACKGROUND_COLOR);
-        displayTable.setGridColor(BORDER_COLOR);
-        displayTable.setBorder(BorderFactory.createLineBorder(BORDER_COLOR,2));
-        displayTable.setForeground(TEXT_COLOR);
+        displayTable.setBackground(MainView.BACKGROUND_COLOR);
+        displayTable.setGridColor(MainView.BORDER_COLOR);
+        displayTable.setBorder(BorderFactory.createLineBorder(MainView.BORDER_COLOR,2));
+        displayTable.setForeground(MainView.TEXT_COLOR);
         displayTable.getTableHeader().setResizingAllowed(false);
         displayTable.getTableHeader().setReorderingAllowed(false);
 
         tableScrollPane = new JScrollPane(displayTable);
-        tableScrollPane.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
-        tableScrollPane.setBackground(BACKGROUND_COLOR);
+        tableScrollPane.setBorder(BorderFactory.createLineBorder(MainView.BORDER_COLOR));
+        tableScrollPane.setBackground(MainView.BACKGROUND_COLOR);
         add(tableScrollPane, BorderLayout.CENTER);
     }
 
     private JToggleButton createRecordButton(String text) {
         JToggleButton button = new JToggleButton(text);
-        button.setBackground(BACKGROUND_COLOR);
+        button.setBackground(MainView.BACKGROUND_COLOR);
         button.setFont(new Font("Calibri", Font.PLAIN, 14));
-        button.setForeground(TEXT_COLOR);
-        button.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 2));
+        button.setForeground(MainView.TEXT_COLOR);
+        button.setBorder(BorderFactory.createLineBorder(MainView.BORDER_COLOR, 2));
         button.setPreferredSize(new Dimension(132, 33));
         button.setFocusPainted(false); //changes how the button will look after clicking (might change)
         return button;
@@ -181,10 +176,10 @@ public class TableView extends JPanel {
 
     private JButton createActionButton(String text) {
         JButton button = new JButton(text);
-        button.setBackground(BACKGROUND_COLOR);
+        button.setBackground(MainView.BACKGROUND_COLOR);
         button.setFont(new Font("Calibri", Font.PLAIN, 14));
-        button.setForeground(TEXT_COLOR);
-        button.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 2));
+        button.setForeground(MainView.TEXT_COLOR);
+        button.setBorder(BorderFactory.createLineBorder(MainView.BORDER_COLOR, 2));
         button.setPreferredSize(new Dimension(92, 33));
         button.setFocusPainted(false);
         return button;
@@ -211,10 +206,10 @@ public class TableView extends JPanel {
       
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.setBackground(BACKGROUND_COLOR);
+        panel.setBackground(MainView.BACKGROUND_COLOR);
         JLabel addRecordsLabel = new JLabel("Add Record");
         addRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        addRecordsLabel.setForeground(TEXT_COLOR);
+        addRecordsLabel.setForeground(MainView.TEXT_COLOR);
         panel.add(addRecordsLabel);
 
         //Boolean isID = true;
@@ -228,10 +223,10 @@ public class TableView extends JPanel {
             }*/
             JPanel dataField = new JPanel();
             dataField.setLayout(new FlowLayout());
-            dataField.setBackground(BACKGROUND_COLOR);
+            dataField.setBackground(MainView.BACKGROUND_COLOR);
             JLabel data = new JLabel(column + ": ");
             data.setFont(new Font("Calibri", Font.PLAIN, 24));
-            data.setForeground(TEXT_COLOR);
+            data.setForeground(MainView.TEXT_COLOR);
             JTextField dataToAdd = new JTextField(column);
 
             dataField.add(data);
@@ -268,28 +263,28 @@ public class TableView extends JPanel {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.setBackground(BACKGROUND_COLOR);
+        panel.setBackground(MainView.BACKGROUND_COLOR);
         JLabel deleteRecordsLabel = new JLabel("Delete Records");
         deleteRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        deleteRecordsLabel.setForeground(TEXT_COLOR);
+        deleteRecordsLabel.setForeground(MainView.TEXT_COLOR);
         panel.add(deleteRecordsLabel);
 
         //ask for data id and name to delete
         JPanel dataID = new JPanel();
-        dataID.setBackground(BACKGROUND_COLOR);
+        dataID.setBackground(MainView.BACKGROUND_COLOR);
         JLabel idLabel = new JLabel("Data ID: ");
         idLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        idLabel.setForeground(TEXT_COLOR);
+        idLabel.setForeground(MainView.TEXT_COLOR);
         JTextField idTextField = new JTextField("Data ID");
         dataID.add(idLabel);
         dataID.add(idTextField);
         panel.add(dataID);
 
         JPanel dataName = new JPanel();
-        dataName.setBackground(BACKGROUND_COLOR);
+        dataName.setBackground(MainView.BACKGROUND_COLOR);
         JLabel nameLabel = new JLabel("Data Name: ");
         nameLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        nameLabel.setForeground(TEXT_COLOR);
+        nameLabel.setForeground(MainView.TEXT_COLOR);
         JTextField nameTextField = new JTextField("Data Name");
         dataName.add(nameLabel);
         dataName.add(nameTextField);
@@ -323,18 +318,18 @@ public class TableView extends JPanel {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.setBackground(BACKGROUND_COLOR);
+        panel.setBackground(MainView.BACKGROUND_COLOR);
         JLabel updateRecordsLabel = new JLabel("Update Records");
         updateRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        updateRecordsLabel.setForeground(TEXT_COLOR);
+        updateRecordsLabel.setForeground(MainView.TEXT_COLOR);
         panel.add(updateRecordsLabel);
 
         //asking user for data id as part 1 of the process
         JPanel dataID = new JPanel();
-        dataID.setBackground(BACKGROUND_COLOR);
+        dataID.setBackground(MainView.BACKGROUND_COLOR);
         JLabel idLabel = new JLabel("Data ID: ");
         idLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        idLabel.setForeground(TEXT_COLOR);
+        idLabel.setForeground(MainView.TEXT_COLOR);
         
         JTextField idTextField = new JTextField("Data ID");
         dataID.add(idLabel);
@@ -377,7 +372,7 @@ public class TableView extends JPanel {
         JPanel updatePanel = new JPanel();
         updatePanel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
         updatePanel.add(updateRecordsLabel);
-        updatePanel.setBackground(BACKGROUND_COLOR);
+        updatePanel.setBackground(MainView.BACKGROUND_COLOR);
         popupDialog.setContentPane(updatePanel);
         popupDialog.revalidate();
         popupDialog.repaint();
@@ -392,10 +387,10 @@ public class TableView extends JPanel {
             }*/
             JPanel dataField = new JPanel();
             dataField.setLayout(new FlowLayout());
-            dataField.setBackground(BACKGROUND_COLOR);
+            dataField.setBackground(MainView.BACKGROUND_COLOR);
             JLabel data = new JLabel(column + ": ");
             data.setFont(new Font("Calibri", Font.PLAIN, 24));
-            data.setForeground(TEXT_COLOR);
+            data.setForeground(MainView.TEXT_COLOR);
             JTextField dataToAdd = new JTextField(column);
 
             dataField.add(data);
@@ -450,10 +445,10 @@ public class TableView extends JPanel {
         
         
         box = new JComboBox<>(options.toArray(new String[0]));
-        box.setBackground(BACKGROUND_COLOR);
+        box.setBackground(MainView.BACKGROUND_COLOR);
         box.setFont(new Font("Calibri", Font.PLAIN, 14));
-        box.setForeground(TEXT_COLOR);
-        box.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 2));
+        box.setForeground(MainView.TEXT_COLOR);
+        box.setBorder(BorderFactory.createLineBorder(MainView.BORDER_COLOR, 2));
         box.setPreferredSize(new Dimension(92, 33));
 
         return box;

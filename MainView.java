@@ -1,5 +1,6 @@
 
 import java.awt.CardLayout;
+import java.awt.Color;
 import java.util.HashMap;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -13,8 +14,12 @@ public class MainView extends JFrame {
     private JPanel mainPanel;
     private HashMap<String, JPanel> panels;
     private String curScreenName;
-    private static final int WIDTH = 1001;
-    private static final int HEIGHT = 657;
+    
+    public static final int WIDTH = 1001;
+    public static final int HEIGHT = 657;
+    public static final Color BACKGROUND_COLOR = new Color(7, 3, 53);
+    public static final Color TEXT_COLOR = new Color(204, 167, 22);
+    public static final Color BORDER_COLOR = new Color(176, 95, 11);
 
     public MainView(String name) {
         super(name);
