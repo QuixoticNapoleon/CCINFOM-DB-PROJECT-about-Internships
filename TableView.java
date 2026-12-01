@@ -134,6 +134,7 @@ public class TableView extends JPanel {
         updateButton = createActionButton("Update");
         updateButton.addActionListener(this::updateButtonActionPerformed);
         filterButton = filterBox("Filter");
+        filterButton.addActionListener(event -> filterActionPerformed(event, filterButton.getSelectedItem().toString()));
 
         functionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 20));
         functionPanel.setOpaque(false);
@@ -453,6 +454,21 @@ public class TableView extends JPanel {
         return box;
     }
 
+    private void filterActionPerformed(ActionEvent event, String selectedOption) {
+        // Handle the filter action based on the selected option
+
+        if(studentButton.isSelected()){
+            studentButtonActionPerformed(JavaSQL.getStudentRecord(JavaSQL.itemsS, 0, "", 0, 0, "", selectedOption, 0));
+        } else if (academicButton.isSelected()){
+            academicButtonActionPerformed(JavaSQL.getAcademicDegreeProgramRecord(JavaSQL.itemsAD, 0, "", Integer.parseInt(selectedOption)));
+        } else if (fieldOfWorkButton.isSelected()){
+            fieldOfWorkButtonActionPerformed(JavaSQL.getFieldOfWorkRecord(JavaSQL.itemsF, 0, "", selectedOption));
+        } else if (internshipProgramButton.isSelected()){
+            internshipProgramButtonActionPerformed(JavaSQL.getInternshipProgramRecord(JavaSQL.itemsIP, 0, "", Integer.parseInt(selectedOption), 0, null, null, null, null, 0, ""));
+        } else if (internshipBranchButton.isSelected()){
+            internshipBranchButtonActionPerformed(JavaSQL.getInternshipBranchRecord(JavaSQL.itemsIB, 0, "", selectedOption));
+        } 
+    }
     private void reportsButtonActionPerformed(ActionEvent event) {
         // TODO: generate a report.
     }
