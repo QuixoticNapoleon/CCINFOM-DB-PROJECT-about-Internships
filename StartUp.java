@@ -10,13 +10,5 @@ public class StartUp {
             MainView view = new MainView("Unpaid Internship App");
             view.load();
         });
-
-        try{
-            JavaSQL.conn.close();
-            System.out.println("Finished running main. Closed DB connection successfully.\n");
-        } catch (SQLException ex){
-            System.out.println("ERROR encountered in closing DB connection.");
-            System.out.println(ex.getMessage());
-        }
     }
 }
