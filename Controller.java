@@ -10,6 +10,7 @@ import java.util.TreeSet;
 /* Controller for the appliaction */
 public class Controller {
     public static final String STUDENT = "student";
+    public static final String STUDENT_DEG = "student_degree";
     public static final String ACADEMIC_DEGREE = "academic_degree";
     public static final String FIELD_OF_WORK = "field_of_work";
     public static final String INTERNSHIP_PROGRAM = "internship_program";
@@ -23,7 +24,12 @@ public class Controller {
             for (Student s : JavaSQL.getStudentRecord(JavaSQL.itemsS, 0, "", 0, 0, "", "", 0)) {
                 addOption(options, s.getUniversity());
             }
-        } else if (ACADEMIC_DEGREE.equals(table)) {
+        } else if (STUDENT_DEG.equals(table)){
+            for (Student s : JavaSQL.getStudentRecord(JavaSQL.itemsS, 0, "", 0, 0, "", "", 0)) {
+                addOption(options, String.valueOf(s.getDegreeProgramID()));
+            }
+
+        }else if (ACADEMIC_DEGREE.equals(table)) {
             fieldNames = getFieldNames();
             for (AcademicDegreeProgram a : JavaSQL.getAcademicDegreeProgramRecord(JavaSQL.itemsAD, 0, "", 0)) {
                 addOption(options, fieldNames.get(a.getFieldID()));
@@ -432,23 +438,23 @@ public class Controller {
         }
     }
 
-    private static Student findStudent(int id) {
+    public static Student findStudent(int id) {
         return first(JavaSQL.getStudentRecord(JavaSQL.itemsS, id, "", 0, 0, "", "", 0));
     }
 
-    private static AcademicDegreeProgram findAcademicDegree(int id) {
+    public static AcademicDegreeProgram findAcademicDegree(int id) {
         return first(JavaSQL.getAcademicDegreeProgramRecord(JavaSQL.itemsAD, id, "", 0));
     }
 
-    private static FieldOfWork findFieldOfWork(int id) {
+    public static FieldOfWork findFieldOfWork(int id) {
         return first(JavaSQL.getFieldOfWorkRecord(JavaSQL.itemsF, id, "", ""));
     }
 
-    private static InternshipProgram findInternshipProgram(int id) {
+    public static InternshipProgram findInternshipProgram(int id) {
         return first(JavaSQL.getInternshipProgramRecord(JavaSQL.itemsIP, id, "", 0, 0, null, null, null, null, 0, ""));
     }
 
-    private static InternshipBranch findInternshipBranch(int id) {
+    public static InternshipBranch findInternshipBranch(int id) {
         return first(JavaSQL.getInternshipBranchRecord(JavaSQL.itemsIB, id, "", ""));
     }
 
