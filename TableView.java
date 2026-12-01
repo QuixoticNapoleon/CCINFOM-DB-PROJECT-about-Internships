@@ -4,14 +4,14 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Locale;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.Year;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
@@ -19,6 +19,7 @@ import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -151,6 +152,7 @@ public class TableView extends JPanel {
         );
         displayTable = new JTable(tableModel);
         displayTable.setBackground(MainView.BACKGROUND_COLOR);
+        displayTable.setShowGrid(true);
         displayTable.setGridColor(MainView.BORDER_COLOR);
         displayTable.setBorder(BorderFactory.createLineBorder(MainView.BORDER_COLOR,2));
         displayTable.setForeground(MainView.TEXT_COLOR);
@@ -183,6 +185,16 @@ public class TableView extends JPanel {
         button.setPreferredSize(new Dimension(92, 33));
         button.setFocusPainted(false);
         return button;
+    }
+
+    private JDialog createPopUpDialog(String title) {
+        Window parent = SwingUtilities.getWindowAncestor(this);
+        JDialog popupDialog = new JDialog(parent, title);
+        popupDialog.setSize(750, 450);
+        popupDialog.setLocationRelativeTo(parent);
+        popupDialog.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        return popupDialog;
     }
 
     private HashMap<String,String> addButtonActionPerformed(java.awt.event.ActionEvent event) {
@@ -236,11 +248,8 @@ public class TableView extends JPanel {
         }
 
         //creates the popup Window
-        Window parent = SwingUtilities.getWindowAncestor(this);
-        JDialog popupDialog = new JDialog(parent, "Add Record");
+        JDialog popupDialog = createPopUpDialog("Add Record");
         popupDialog.add(panel);
-        popupDialog.setSize(750, 450);
-        popupDialog.setLocationRelativeTo(parent);
         popupDialog.setVisible(true);
 
 
@@ -248,6 +257,7 @@ public class TableView extends JPanel {
 
         int result = JOptionPane.showConfirmDialog(popupDialog,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         //option pane for verification
+        popupDialog.setVisible(false);
 
         if (result == JOptionPane.OK_OPTION) {
             for (Map.Entry<String, JTextField> entry : inputs.entrySet()) {
@@ -255,7 +265,7 @@ public class TableView extends JPanel {
                 //for loop to gather columns and the user-inputted text
             }
         }
-
+        popupDialog.dispose();
         return newData; //i'm also thinking about if we can call the JavaSQL methods here instead of returning the HashMap of new data
     }
 
@@ -290,15 +300,13 @@ public class TableView extends JPanel {
         dataName.add(nameTextField);
         panel.add(dataName);
 
-        Window parent = SwingUtilities.getWindowAncestor(this);
-        JDialog popupDialog = new JDialog(parent, "Add Record");
+        JDialog popupDialog = createPopUpDialog("Delete Record");
         popupDialog.add(panel);
-        popupDialog.setSize(750, 450);
-        popupDialog.setLocationRelativeTo(parent);
         popupDialog.setVisible(true);
 
         //option pane to verify
         int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        popupDialog.setVisible(false);
 
         if(result == JOptionPane.OK_OPTION){
             String[] toDelete = new String[2];
@@ -307,7 +315,7 @@ public class TableView extends JPanel {
             return toDelete; //like the adding, i'm also thinking about if we just call the javasql method here directly
             //return array of id and name of data record to delete
         }
-
+        popupDialog.dispose();
         return null;
 
     }
@@ -336,11 +344,8 @@ public class TableView extends JPanel {
         dataID.add(idTextField);
         panel.add(dataID);
 
-        Window parent = SwingUtilities.getWindowAncestor(this);
-        JDialog popupDialog = new JDialog(parent, "Add Record");
+        JDialog popupDialog = createPopUpDialog("Update Record");
         popupDialog.add(panel);
-        popupDialog.setSize(750, 450);
-        popupDialog.setLocationRelativeTo(parent);
         popupDialog.setVisible(true);
 
         int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -400,10 +405,10 @@ public class TableView extends JPanel {
         }
 
         popupDialog.setVisible(true);
-        //panel.setVisible(true);
 
         result = JOptionPane.showConfirmDialog(updatePanel,new JScrollPane(updatePanel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         //option pane for verification
+        popupDialog.setVisible(false);
 
         if (result == JOptionPane.OK_OPTION) {
             for (Map.Entry<String, JTextField> entry : inputs.entrySet()) {
@@ -411,7 +416,7 @@ public class TableView extends JPanel {
                 //saving data
             }
         }
-
+        popupDialog.dispose();
         toUpdate.put(idToUpdate,updatedData); //placing data to update in hashmap
 
         return toUpdate; //returning hashmap of the id to update and the hashmap of data
@@ -597,7 +602,7 @@ public class TableView extends JPanel {
         panel.add(idNumberField);
 
         JComboBox<String> months = new JComboBox<>(new String[]{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"});
-        months.setBackground(BACKGROUND_COLOR);
+        months.setBackground(MainView.BACKGROUND_COLOR);
         panel.add(months);
 
         Window parent = SwingUtilities.getWindowAncestor(this);
@@ -609,7 +614,7 @@ public class TableView extends JPanel {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH);
         Month month = Month.from(formatter.parse(months.getSelectedItem().toString()));
         LocalDate date = LocalDate.of(Year.now().getValue(), month, 1);
-        availInternships.addActionListener(event1->internshipProgramReports(JavaSQL.getInternRecoRep(date, Integer.parseInt(idNumberField.getText().trim()))));
+        availInternships.addActionListener(event1->internshipProgramReports(JavaSQL.getAvailInternRecoRep(date, Integer.parseInt(idNumberField.getText().trim()))));
         programPeriod.addActionListener(event1->internshipProgramPeriodReports(JavaSQL.getInternProgPeriodRep(date)));
     }
 

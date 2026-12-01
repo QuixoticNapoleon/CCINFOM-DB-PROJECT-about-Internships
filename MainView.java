@@ -29,10 +29,11 @@ public class MainView extends JFrame {
         this.curScreenName = null;
 
         addScreen("StartScreen", new StartScreen());
+        addScreen("TableView", new TableView());
 
     }
 
-    public void addScreen(String name, JPanel screen) {
+    private void addScreen(String name, JPanel screen) {
         panels.put(name, screen);
         mainPanel.add(screen, name);
     }
