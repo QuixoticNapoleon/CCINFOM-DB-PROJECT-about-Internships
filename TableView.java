@@ -3,6 +3,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -21,6 +23,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -199,10 +202,13 @@ public class TableView extends JPanel {
         } else if (internshipBranchButton.isSelected()){
             columns = JavaSQL.itemsIB;
         } 
-
+      
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        JLabel addRecordsLabel = new JLabel("Add Records");
+        panel.setBackground(BACKGROUND_COLOR);
+        JLabel addRecordsLabel = new JLabel("Add Record");
+        addRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        addRecordsLabel.setForeground(TEXT_COLOR);
         panel.add(addRecordsLabel);
 
         //Boolean isID = true;
@@ -216,7 +222,10 @@ public class TableView extends JPanel {
             }*/
             JPanel dataField = new JPanel();
             dataField.setLayout(new FlowLayout());
+            dataField.setBackground(BACKGROUND_COLOR);
             JLabel data = new JLabel(column + ": ");
+            data.setFont(new Font("Calibri", Font.PLAIN, 24));
+            data.setForeground(TEXT_COLOR);
             JTextField dataToAdd = new JTextField(column);
 
             dataField.add(data);
@@ -225,9 +234,18 @@ public class TableView extends JPanel {
             inputs.put(column,dataToAdd);
         }
 
+        //creates the popup Window
+        Window parent = SwingUtilities.getWindowAncestor(this);
+        JDialog popupDialog = new JDialog(parent, "Add Record");
+        popupDialog.add(panel);
+        popupDialog.setSize(750, 450);
+        popupDialog.setLocationRelativeTo(parent);
+        popupDialog.setVisible(true);
+
+
         //panel.setVisible(true);
 
-        int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int result = JOptionPane.showConfirmDialog(popupDialog,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         //option pane for verification
 
         if (result == JOptionPane.OK_OPTION) {
@@ -244,23 +262,39 @@ public class TableView extends JPanel {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        panel.setBackground(BACKGROUND_COLOR);
         JLabel deleteRecordsLabel = new JLabel("Delete Records");
+        deleteRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        deleteRecordsLabel.setForeground(TEXT_COLOR);
         panel.add(deleteRecordsLabel);
 
         //ask for data id and name to delete
         JPanel dataID = new JPanel();
+        dataID.setBackground(BACKGROUND_COLOR);
         JLabel idLabel = new JLabel("Data ID: ");
+        idLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        idLabel.setForeground(TEXT_COLOR);
         JTextField idTextField = new JTextField("Data ID");
         dataID.add(idLabel);
         dataID.add(idTextField);
         panel.add(dataID);
 
         JPanel dataName = new JPanel();
+        dataName.setBackground(BACKGROUND_COLOR);
         JLabel nameLabel = new JLabel("Data Name: ");
+        nameLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        nameLabel.setForeground(TEXT_COLOR);
         JTextField nameTextField = new JTextField("Data Name");
         dataName.add(nameLabel);
         dataName.add(nameTextField);
         panel.add(dataName);
+
+        Window parent = SwingUtilities.getWindowAncestor(this);
+        JDialog popupDialog = new JDialog(parent, "Add Record");
+        popupDialog.add(panel);
+        popupDialog.setSize(750, 450);
+        popupDialog.setLocationRelativeTo(parent);
+        popupDialog.setVisible(true);
 
         //option pane to verify
         int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -283,17 +317,30 @@ public class TableView extends JPanel {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        panel.setBackground(BACKGROUND_COLOR);
         JLabel updateRecordsLabel = new JLabel("Update Records");
+        updateRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        updateRecordsLabel.setForeground(TEXT_COLOR);
         panel.add(updateRecordsLabel);
 
         //asking user for data id as part 1 of the process
         JPanel dataID = new JPanel();
+        dataID.setBackground(BACKGROUND_COLOR);
         JLabel idLabel = new JLabel("Data ID: ");
+        idLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
+        idLabel.setForeground(TEXT_COLOR);
+        
         JTextField idTextField = new JTextField("Data ID");
         dataID.add(idLabel);
         dataID.add(idTextField);
         panel.add(dataID);
-        panel.setVisible(true);
+
+        Window parent = SwingUtilities.getWindowAncestor(this);
+        JDialog popupDialog = new JDialog(parent, "Add Record");
+        popupDialog.add(panel);
+        popupDialog.setSize(750, 450);
+        popupDialog.setLocationRelativeTo(parent);
+        popupDialog.setVisible(true);
 
         int result = JOptionPane.showConfirmDialog(panel,new JScrollPane(panel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         String idToUpdate = null;
@@ -318,13 +365,16 @@ public class TableView extends JPanel {
         } else if (internshipBranchButton.isSelected()){
             columns = JavaSQL.itemsIB;
         }
-        panel.setVisible(false); 
+        popupDialog.setVisible(false); 
 
         //asking user for the new data as part 2 of the process
         JPanel updatePanel = new JPanel();
         updatePanel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
         updatePanel.add(updateRecordsLabel);
-        updatePanel.setVisible(true);
+        updatePanel.setBackground(BACKGROUND_COLOR);
+        popupDialog.setContentPane(updatePanel);
+        popupDialog.revalidate();
+        popupDialog.repaint();
 
         //Boolean isID = true;
         for(String column : columns){
@@ -336,7 +386,10 @@ public class TableView extends JPanel {
             }*/
             JPanel dataField = new JPanel();
             dataField.setLayout(new FlowLayout());
+            dataField.setBackground(BACKGROUND_COLOR);
             JLabel data = new JLabel(column + ": ");
+            data.setFont(new Font("Calibri", Font.PLAIN, 24));
+            data.setForeground(TEXT_COLOR);
             JTextField dataToAdd = new JTextField(column);
 
             dataField.add(data);
@@ -345,6 +398,7 @@ public class TableView extends JPanel {
             inputs.put(column,dataToAdd);
         }
 
+        popupDialog.setVisible(true);
         //panel.setVisible(true);
 
         result = JOptionPane.showConfirmDialog(updatePanel,new JScrollPane(updatePanel),"Add Records", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -390,6 +444,11 @@ public class TableView extends JPanel {
         
         
         box = new JComboBox<>(options.toArray(new String[0]));
+        box.setBackground(BACKGROUND_COLOR);
+        box.setFont(new Font("Calibri", Font.PLAIN, 14));
+        box.setForeground(TEXT_COLOR);
+        box.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 2));
+        box.setPreferredSize(new Dimension(92, 33));
 
         return box;
     }
