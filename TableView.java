@@ -469,9 +469,6 @@ public class TableView extends JPanel {
             internshipBranchButtonActionPerformed(JavaSQL.ibViewSameLocation(selectedOption));
         }
     }
-    private void reportsButtonActionPerformed(ActionEvent event) {
-        // TODO: generate a report.
-    }
 
     private void studentButtonActionPerformed(List<Student> students) {
         DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
@@ -578,4 +575,34 @@ public class TableView extends JPanel {
             });
         }
     }
+
+    
+    private void reportsButtonActionPerformed(ActionEvent event) {
+        // TODO: generate a report.
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        JToggleButton availInternships = createRecordButton("Available Internships");
+        JToggleButton programPeriod = createRecordButton("Internship Program Period");
+        ButtonGroup reportButtonGroup = new ButtonGroup();
+        reportButtonGroup.add(availInternships);
+        reportButtonGroup.add(programPeriod);
+        panel.add(availInternships);
+        panel.add(programPeriod);
+
+        Window parent = SwingUtilities.getWindowAncestor(this);
+        JDialog popupDialog = new JDialog(parent, "Generate Reports");
+        popupDialog.setSize(750, 450);
+        popupDialog.setContentPane(panel);
+        popupDialog.setVisible(true);
+
+        availInternships.addActionListener(this::availableInternshipsButtonActionPerformed);
+        programPeriod.addActionListener(this::programPeriodButtonActionPerformed);
+    }
+
+    private void availableInternshipsButtonActionPerformed(java.awt.event.ActionEvent event) {
+        
+    }
+
+    private void programPeriodButtonActionPerformed(java.awt.event.ActionEvent event) {}
 }
