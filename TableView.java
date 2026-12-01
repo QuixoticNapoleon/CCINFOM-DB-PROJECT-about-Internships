@@ -130,7 +130,11 @@ public class TableView extends JPanel {
         deleteButton.addActionListener(this::deleteButtonActionPerformed);
         updateButton = createActionButton("Update");
         updateButton.addActionListener(this::updateButtonActionPerformed);
+
         filterButton = filterBox("Filter");
+        filterButton.addActionListener(event -> {
+            String selectedOption = (String) filterButton.getSelectedItem();
+        });
 
         functionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 20));
         functionPanel.setOpaque(false);
