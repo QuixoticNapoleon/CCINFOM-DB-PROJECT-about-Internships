@@ -201,23 +201,29 @@ public class TableView extends JPanel {
         return popupDialog;
     }
 
-    private HashMap<String,String> addButtonActionPerformed(java.awt.event.ActionEvent event) {
+    private void addButtonActionPerformed(java.awt.event.ActionEvent event) {
 
         String[] columns = null; //set up array for data fields
         HashMap<String,JTextField> inputs = new HashMap<>(); //hash map of data fields and text fields
         HashMap<String,String> newData = new HashMap<>(); //hash map of filled up data fields and their columns as keys
-
+        String tableName = null; //string for table name
+        
         //data fields for user to fill
         if(studentButton.isSelected()){
             columns = JavaSQL.itemsS;
+            tableName = Controller.STUDENT;
         } else if (academicButton.isSelected()){
             columns = JavaSQL.itemsAD;
+            tableName = Controller.ACADEMIC_DEGREE;
         } else if (fieldOfWorkButton.isSelected()){
             columns = JavaSQL.itemsF;
+            tableName = Controller.FIELD_OF_WORK;
         } else if (internshipProgramButton.isSelected()){
             columns = JavaSQL.itemsIP;
+            tableName = Controller.INTERNSHIP_PROGRAM;
         } else if (internshipBranchButton.isSelected()){
             columns = JavaSQL.itemsIB;
+            tableName = Controller.INTERNSHIP_BRANCH;
         } 
       
         JPanel panel = new JPanel();
@@ -268,12 +274,14 @@ public class TableView extends JPanel {
                 newData.put(entry.getKey(), entry.getValue().getText().trim());
                 //for loop to gather columns and the user-inputted text
             }
+
+            Controller.addRecord(tableName, newData); //i'm also thinking about if we can call the JavaSQL methods here instead of returning the HashMap of new data
+            popupDialog.dispose();
         }
-        popupDialog.dispose();
-        return newData; //i'm also thinking about if we can call the JavaSQL methods here instead of returning the HashMap of new data
+        
     }
 
-    private String[] deleteButtonActionPerformed(java.awt.event.ActionEvent event) {
+    private void deleteButtonActionPerformed(java.awt.event.ActionEvent event) {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
@@ -282,6 +290,19 @@ public class TableView extends JPanel {
         deleteRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
         deleteRecordsLabel.setForeground(MainView.TEXT_COLOR);
         panel.add(deleteRecordsLabel);
+        String tableName = null; //string for table name
+
+        if(studentButton.isSelected()){
+            tableName = Controller.STUDENT;
+        } else if (academicButton.isSelected()){
+            tableName = Controller.ACADEMIC_DEGREE;
+        } else if (fieldOfWorkButton.isSelected()){
+            tableName = Controller.FIELD_OF_WORK;
+        } else if (internshipProgramButton.isSelected()){
+            tableName = Controller.INTERNSHIP_PROGRAM;
+        } else if (internshipBranchButton.isSelected()){
+            tableName = Controller.INTERNSHIP_BRANCH;
+        } 
 
         //ask for data id and name to delete
         JPanel dataID = new JPanel();
@@ -294,16 +315,6 @@ public class TableView extends JPanel {
         dataID.add(idTextField);
         panel.add(dataID);
 
-        JPanel dataName = new JPanel();
-        dataName.setBackground(MainView.BACKGROUND_COLOR);
-        JLabel nameLabel = new JLabel("Data Name: ");
-        nameLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
-        nameLabel.setForeground(MainView.TEXT_COLOR);
-        JTextField nameTextField = new JTextField("Data Name");
-        dataName.add(nameLabel);
-        dataName.add(nameTextField);
-        panel.add(dataName);
-
         JDialog popupDialog = createPopUpDialog("Delete Record");
         popupDialog.add(panel);
         popupDialog.setVisible(true);
@@ -313,18 +324,13 @@ public class TableView extends JPanel {
         popupDialog.setVisible(false);
 
         if(result == JOptionPane.OK_OPTION){
-            String[] toDelete = new String[2];
-            toDelete[0] = idTextField.getText().trim();
-            toDelete[1] = nameTextField.getText().trim();
-            return toDelete; //like the adding, i'm also thinking about if we just call the javasql method here directly
-            //return array of id and name of data record to delete
+            Controller.deleteRecord(tableName, idTextField.getText().trim());
+            popupDialog.dispose();
         }
-        popupDialog.dispose();
-        return null;
-
+      
     }
 
-    private HashMap<String, HashMap<String,String>> updateButtonActionPerformed(java.awt.event.ActionEvent event) {
+    private void updateButtonActionPerformed(java.awt.event.ActionEvent event) {
  
         HashMap<String, HashMap<String,String>> toUpdate = new HashMap<>(); //string is the id to update and the hash map is what should the id be updated to
 
@@ -335,6 +341,8 @@ public class TableView extends JPanel {
         updateRecordsLabel.setFont(new Font("Calibri", Font.PLAIN, 24));
         updateRecordsLabel.setForeground(MainView.TEXT_COLOR);
         panel.add(updateRecordsLabel);
+        String tableName = null; //string for table name
+
 
         //asking user for data id as part 1 of the process
         JPanel dataID = new JPanel();
@@ -365,14 +373,19 @@ public class TableView extends JPanel {
         HashMap<String,String> updatedData = new HashMap<>();
 
         if(studentButton.isSelected()){
+            tableName = Controller.STUDENT;
             columns = JavaSQL.itemsS;
         } else if (academicButton.isSelected()){
+            tableName = Controller.ACADEMIC_DEGREE;
             columns = JavaSQL.itemsAD;
         } else if (fieldOfWorkButton.isSelected()){
+            tableName = Controller.FIELD_OF_WORK;
             columns = JavaSQL.itemsF;
         } else if (internshipProgramButton.isSelected()){
+            tableName = Controller.INTERNSHIP_PROGRAM;
             columns = JavaSQL.itemsIP;
         } else if (internshipBranchButton.isSelected()){
+            tableName = Controller.INTERNSHIP_BRANCH;
             columns = JavaSQL.itemsIB;
         }
         popupDialog.setVisible(false); 
@@ -419,11 +432,11 @@ public class TableView extends JPanel {
                 updatedData.put(entry.getKey(), entry.getValue().getText().trim());
                 //saving data
             }
-        }
-        popupDialog.dispose();
-        toUpdate.put(idToUpdate,updatedData); //placing data to update in hashmap
 
-        return toUpdate; //returning hashmap of the id to update and the hashmap of data
+            toUpdate.put(idToUpdate,updatedData); //placing data to update in hashmap
+            popupDialog.dispose();
+        }
+        
     }
 
     private JComboBox<String> filterBox(String text) {
