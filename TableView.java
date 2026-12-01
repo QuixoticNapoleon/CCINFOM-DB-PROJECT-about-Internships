@@ -8,6 +8,11 @@ import java.awt.event.ActionEvent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.Year;
+import java.time.format.DateTimeFormatter;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
@@ -590,19 +595,75 @@ public class TableView extends JPanel {
         panel.add(availInternships);
         panel.add(programPeriod);
 
+        JLabel idNumber = new JLabel("Type your ID Number: ");
+        idNumber.setFont(new Font("Calibri", Font.PLAIN, 24));
+        JTextField idNumberField = new JTextField("ID Number");
+        panel.add(idNumber);
+        panel.add(idNumberField);
+
+        JComboBox<String> months = new JComboBox<>(new String[]{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"});
+        months.setBackground(BACKGROUND_COLOR);
+        panel.add(months);
+
         Window parent = SwingUtilities.getWindowAncestor(this);
         JDialog popupDialog = new JDialog(parent, "Generate Reports");
         popupDialog.setSize(750, 450);
         popupDialog.setContentPane(panel);
         popupDialog.setVisible(true);
 
-        availInternships.addActionListener(this::availableInternshipsButtonActionPerformed);
-        programPeriod.addActionListener(this::programPeriodButtonActionPerformed);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH);
+        Month month = Month.from(formatter.parse(months.getSelectedItem().toString()));
+        LocalDate date = LocalDate.of(Year.now().getValue(), month, 1);
+        availInternships.addActionListener(event1->internshipProgramReports(JavaSQL.getInternRecoRep(date, Integer.parseInt(idNumberField.getText().trim()))));
+        programPeriod.addActionListener(event1->internshipProgramPeriodReports(JavaSQL.getInternProgPeriodRep(date)));
     }
 
-    private void availableInternshipsButtonActionPerformed(java.awt.event.ActionEvent event) {
+    private void internshipProgramReports(List<InternshipProgram> IPs) {
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+        
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (InternshipProgram IP : IPs) {
+            model.addRow(new Object[]{
+                IP.getProgramID(),
+                IP.getProgramName(),
+                IP.getFieldID(),
+                IP.getBranchID(),
+                IP.getInStartDate(),
+                IP.getInEndDate(),
+                IP.getApStartDate(),
+                IP.getApEndDate(),
+                IP.getReqYrLvl(),
+                IP.getStatus()
+            });
+        }
         
     }
 
-    private void programPeriodButtonActionPerformed(java.awt.event.ActionEvent event) {}
+    private void internshipProgramPeriodReports(List<SecondStoredProcedure> IPs) {
+        DefaultTableModel model = (DefaultTableModel) displayTable.getModel();
+        
+        //Clears the table rows
+        model.setRowCount(0);
+
+        //Sets the column headers
+        model.setColumnIdentifiers(JavaSQL.itemsS);
+
+        //Adds the data to the table
+        for (SecondStoredProcedure IP : IPs) {
+            model.addRow(new Object[]{
+                IP.getFieldID(),
+                IP.getFieldName(),
+                IP.getBranchID(),
+                IP.getBranchName(),
+                IP.getLocation(),
+                IP.getCountPrograms()
+            });
+        }
+    }
 }
