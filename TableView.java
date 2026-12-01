@@ -766,7 +766,7 @@ public class TableView extends JPanel {
         }
     }
 
-    JLabel createEntryLabel(String text) {
+    private JLabel createEntryLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Calibri", Font.PLAIN, 24));
         label.setForeground(MainView.TEXT_COLOR);
