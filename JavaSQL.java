@@ -41,7 +41,7 @@ public class JavaSQL{
     // Connection string
     private static final String URL = "jdbc:mysql://localhost:3306/unpaid_internship";
     private static final String USER = "root";
-    private static final String PASSWORD = "1234"; // Add password for MySQL/Postgres
+    private static final String PASSWORD = "Z4nk4Th3Gr33n3stG04t!!"; // Add password for MySQL/Postgres
     
     // Static string arrays for running "get" methods 
     // across different methods in the JavaSQL class:
@@ -79,6 +79,19 @@ public class JavaSQL{
             // System.getLogger(JavaSQL.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             System.out.println("Unsuccessful Connection. Please try again.");
             System.out.println("--> Kindly recheck the USER and PASSWORD inputted in the program \n    to ensure it matches with that of your local Database-ish.\n");
+        }
+    }
+
+    /**
+     * Method that must be run last to close the established connection with the database.
+     */
+    public static void closeDB(){
+        try{
+            JavaSQL.conn.close();
+            System.out.println("Finished running main. Closed DB connection successfully.\n");
+        } catch (SQLException ex){
+            System.out.println("ERROR encountered in closing DB connection.");
+            System.out.println(ex.getMessage());
         }
     }
 
