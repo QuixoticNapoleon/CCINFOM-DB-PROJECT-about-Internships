@@ -1,10 +1,11 @@
 
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.HashMap;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-
 
 /** 
  * Purpose: Main view class that holds all the screens via a JPanel CardLayout.
@@ -28,6 +29,14 @@ public class MainView extends JFrame {
 
         addScreen("StartScreen", new StartScreen(this));
         addScreen("TableView", new TableView());
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                JavaSQL.closeDB();
+                System.exit(0);
+            }
+        });
 
     }
 
